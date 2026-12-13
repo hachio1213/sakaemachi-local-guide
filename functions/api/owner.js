@@ -3,18 +3,18 @@ const ACCESS_ISS='https://withered-sun-d1a2.cloudflareaccess.com';
 const ACCESS_AUD='3228c9d67a68b342f77e40a292a2061f839a81b1eb71b9aa29b036cdf9434953';
 const decode64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
 const decodeJson=s=>JSON.parse(new TextDecoder().decode(decode64(s)));
-export async function verifiedAccess(request){try{
+export async function verifiedAccess(request){let stage='route';try{
  const url=new URL(request.url);if(url.hostname!=='sakaemachi-local-guide.pages.dev'||url.pathname!=='/admin')return 'access_route';
  const token=request.headers.get('Cf-Access-Jwt-Assertion')||request.headers.get('Cookie')?.match(/(?:^|;\s*)CF_Authorization=([^;]+)/)?.[1];
  if(!token||token.length>16000)return 'access_missing';
  const parts=token.split('.');if(parts.length!==3||parts.some(x=>!x||!/^[A-Za-z0-9_-]+$/.test(x)))return 'access_format';
- const [h,p,s]=parts,head=decodeJson(h),claims=decodeJson(p),now=Math.floor(Date.now()/1000);
+ stage='decode';const [h,p,s]=parts,head=decodeJson(h),claims=decodeJson(p),now=Math.floor(Date.now()/1000);
  if(head.alg!=='RS256'||typeof head.kid!=='string'||claims.iss!==ACCESS_ISS||!Array.isArray(claims.aud)||!claims.aud.includes(ACCESS_AUD)||typeof claims.email!=='string'||!claims.email||claims.type!=='app'||!Number.isFinite(claims.exp)||claims.exp<=now||(claims.nbf!==undefined&&(!Number.isFinite(claims.nbf)||claims.nbf>now)))return 'access_claims';
- const resp=await fetch(ACCESS_ISS+'/cdn-cgi/access/certs',{redirect:'error'});if(!resp.ok)return 'access_keys';
- const jwk=(await resp.json()).keys.find(k=>k.kid===head.kid&&k.kty==='RSA');if(!jwk)return 'access_key';
- const pk=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
- return (await crypto.subtle.verify('RSASSA-PKCS1-v1_5',pk,decode64(s),new TextEncoder().encode(h+'.'+p))) ? true : 'access_signature';
-}catch{return 'access_exception'}}
+ stage='fetch';const resp=await fetch(ACCESS_ISS+'/cdn-cgi/access/certs',{redirect:'error'});if(!resp.ok)return 'access_keys';
+ stage='keys';const jwk=(await resp.json()).keys.find(k=>k.kid===head.kid&&k.kty==='RSA');if(!jwk)return 'access_key';
+ stage='import';const pk=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+ stage='verify';return (await crypto.subtle.verify('RSASSA-PKCS1-v1_5',pk,decode64(s),new TextEncoder().encode(h+'.'+p))) ? true : 'access_signature';
+}catch{return 'access_exception_'+stage}}
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const cats=['izakaya','restaurant','bar'], smokes=['no','yes','heated','mixed'], pays=['cash','card','qr','electronic'];
 const excluded=/スナック|キャバクラ|ガールズバー|snack\s*bar|hostess\s*club/i;
