@@ -154,6 +154,17 @@ main.wrap{padding-block-start:12px}
  #cards .details>div b,#candidateCards .details>div b{align-self:start;line-height:1.35}
  #cards .details .hour-date,#candidateCards .details .hour-date{margin-top:0}
 }
+
+@media(min-width:641px){#cards,#candidateCards{--venue-gap:12;column-gap:12px}}
+@media(min-width:900px){
+ .wrap{max-width:1220px;padding-inline:32px}
+ #cards,#candidateCards{--venue-gap:18;column-gap:18px}
+ #cards .card,#candidateCards .card{padding:16px 18px;line-height:1.52}
+ #cards .card h3,#candidateCards .card h3{font-size:22px}
+ #cards .details,#candidateCards .details{margin:10px 0;gap:8px}
+ #cards .details div,#candidateCards .details div{padding:8px 10px}
+ #cards .card p,#candidateCards .card p{margin-block:6px}
+}
 </style><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 </head><body><a class="skip" href="#find" data-ja="お店検索へ移動" data-en="Skip to venue search">お店検索へ移動</a><header><div class="wrap"><div class="top"><div class="brand"><img src="/favicon.png" class="brand-icon" alt="" width="32" height="32"><span class="brand-copy">SAKAEMACHI <span>LOCAL GUIDE</span></span></div><div class="lang" aria-label="Language"><button id="ja" type="button" class="active" aria-pressed="true">日本語</button><button id="en" type="button" aria-pressed="false">EN</button></div></div><div class="hero hero-with-photo">
  <img class="hero-photo" src="/sakaemachi-market-night.webp" alt="" width="1440" height="960" fetchpriority="high" decoding="async">
@@ -359,7 +370,7 @@ for(const id of ['cards','candidateCards']){
   for(const old of observed)if(!panel.contains(old)){size.unobserve(old);observed.delete(old);}
   if(!wide.matches||!children.length){delete panel.dataset.packed;return;}
   for(const child of children){if(!observed.has(child)){size.observe(child);observed.add(child);}
-   const cs=getComputedStyle(child);const span=Math.max(1,Math.ceil(child.getBoundingClientRect().height+8));
+   const gap=parseFloat(getComputedStyle(panel).getPropertyValue('--venue-gap'))||8;const span=Math.max(1,Math.ceil(child.getBoundingClientRect().height+gap));
    if(child.style.getPropertyValue('--card-span')!==String(span))child.style.setProperty('--card-span',span);
   }
   panel.dataset.packed='true';
