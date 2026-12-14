@@ -196,18 +196,18 @@ function venueSearchKey(v){return normalizedName(String(v||'').normalize('NFKC')
 function textMatches(x,q){
  const words=String(q||'').trim().split(/\s+/).filter(Boolean);
  if(!words.length)return true;
- const fields=[x.name,x.en,x.genre,x.area,x.address,x.category,x.senberoInfo?'せんべろ センベロ senbero':'',...(Array.isArray(x.searchAliases)?x.searchAliases:[])].filter(Boolean);
+ const fields=[x.name,x.en,x.genre,...(cats[x.category]||[]),x.senberoInfo?'せんべろ センベロ senbero':'',...(Array.isArray(x.searchAliases)?x.searchAliases:[])].filter(Boolean);
  const original=fields.map(normalizedName),folded=fields.map(venueSearchKey);
  const whole=venueSearchKey(q);
  if(whole&&folded.some(v=>v.includes(whole)))return true;
  const tokens=words.map(word=>[normalizedName(word),venueSearchKey(word)]).filter(([a,b])=>a||b);
- return tokens.length>0&&tokens.every(([a,b])=>(a&&original.some(v=>v.includes(a)))||(b&&folded.some(v=>v.includes(b))));
+ return tokens.length>0&&original.some((v,i)=>tokens.every(([a,b])=>(a&&v.includes(a))||(b&&folded[i].includes(b))));
 }
 function budgetDisplayText(bi){const v=(lang==='en'?bi.en:bi.ja)||'';if(!bi.menuEstimate||bi.menuEstimate.method==='fixedSet')return v;return v.replace(/^(約|Approx\.\s*¥)([\d,]+)(?=円|\s|$)/i,(_,p,n)=>p+(Math.floor(Number(n.replace(/,/g,''))/10)*10).toLocaleString('en-US'));}
 function budgetMatch(x,key){if(key==='all')return true;const b=x.budgetInfo?.menuEstimate;return !!(b&&!b.historical&&Number.isFinite(b.total)&&(key==='menu'||b.total<=Number(key)));}
 function renderCandidates(all,q,sm,p,cat,budget){
  const confirmed=new Set(all.flatMap(x=>[normalizedName(x.name),normalizedName(x.en)]).filter(Boolean));
- const pool=CANDIDATES.filter(x=>isPublicListing(x)&&!confirmed.has(normalizedName(x.name))&&venueInListingScope(x));
+ const pool=CANDIDATES.filter(x=>isPublicListing(x)&&(x.hoursInfo?.url||x.source||x.hoursInfo?.kind==='provided'||x.owner?.url)&&!confirmed.has(normalizedName(x.name))&&venueInListingScope(x));
  const list=pool.filter(x=>textMatches(x,q)&&(cat==='all'||x.category===cat)&&(sm==='all'||candidateSmoking(x)===sm)&&payMatch(candidatePayment(x),p)&&budgetMatch(x,budget));
  $('candidateCards').replaceChildren();$('candidateCount').textContent=tr('候補店舗：','Candidate places: ')+list.length+tr(' ／ 営業時間の記載：',' / Hours listed: ')+list.filter(x=>x.hoursInfo?.ja).length+tr('件（参考・過去情報を含む）',' (including reference/historical information)')+tr(' ／ 喫煙条件の記載：',' / Smoking policy listed: ')+list.filter(x=>candidateSmoking(x)!=='unknown').length+tr('件（参考含む）',' (including references)')+tr(' ／ 喫煙要確認：',' / Smoking needs confirmation: ')+list.filter(x=>candidateSmoking(x)==='unknown').length+tr(' ／ 決済情報の記載：',' / Payment information listed: ')+list.filter(x=>candidatePayment(x)).length+tr('件（参考含む）',' (including references)')+tr(' ／ 平均予算の記載：',' / Budget listed: ')+list.filter(x=>x.budgetInfo?.ja).length+tr('件','')+tr(' ／ 統一基準のメニュー試算：',' / Standardized menu estimates: ')+list.filter(x=>x.budgetInfo?.menuEstimate&&!x.budgetInfo.menuEstimate.historical&&x.budgetInfo.menuEstimate.method!=='fixedSet').length+'/'+list.filter(x=>['izakaya','bar'].includes(x.category)).length+tr('件（過去メニューを除く）',' (excludes historical menus)');
  if(p==='cash-provisional')$('candidateCards').append(element('p',tr('決済方法が未確認の店舗です。現金のみと確認できたわけではありません。','Payment methods have not been verified. Cash acceptance is also unconfirmed.'),'note full'));
