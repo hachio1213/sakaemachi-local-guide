@@ -280,6 +280,21 @@ main.wrap{padding-top:clamp(17px,3vw,34px)}
 .open-only-label{display:flex;align-items:center;gap:8px;min-height:46px;padding:9px 11px;background:#fff;border:1px solid #9baaa0;border-radius:8px;cursor:pointer}
 .open-only-label input{width:auto;min-height:0;flex:none}
 @media(max-width:640px){.venue-banner{min-height:50px}.hero-site{gap:4px 8px}}
+/* Map card overflow fix: restore inner padding removed by .map-panel{padding:0}, keep content inside card, make sheet close glyph visible, reduce pin overlap. */
+.map-panel{overflow:hidden}
+.map-panel>summary{padding-inline:14px}
+.map-content{padding:0 clamp(14px,3vw,22px) clamp(14px,3vw,22px);min-width:0;max-width:100%}
+.map-content .note,.map-credit{overflow-wrap:anywhere}
+.map-credit{text-align:left}
+.map-venue{min-width:0;max-width:100%}
+.map-venue select{min-width:0}
+.map-venue .action{flex:none;max-width:100%}
+.map-sheet{max-width:100%;min-width:0}
+.map-sheet .sheet-close{color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.map-pin .pin-badge{min-width:26px;height:26px;font-size:13px}
+.map-pin.single .pin-badge{min-width:14px;width:14px;height:14px}
+.map-pin.selected{z-index:2}
+@media(max-width:520px){.map-content{padding-inline:12px}}
 </style><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <meta property="og:type" content="website"><meta property="og:title" content="栄町ローカルガイド｜沖縄・那覇グルメ"><meta property="og:description" content="那覇・栄町の居酒屋、Bar、せんべろ、深夜営業、喫煙、予算、決済情報を探せる地域密着型ガイド。"><meta property="og:url" content="https://sakaemachi-local-guide.pages.dev/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="栄町ローカルガイド｜沖縄・那覇グルメ"><meta name="twitter:description" content="那覇・栄町の居酒屋、Bar、せんべろ、深夜営業、喫煙、予算、決済情報を探せる地域密着型ガイド。"></head><body><a class="skip" href="#find" data-ja="お店検索へ移動" data-en="Skip to venue search">お店検索へ移動</a><header><div class="wrap"><div class="top"><div class="brand"><img src="/favicon.png" class="brand-icon" alt="" width="32" height="32"><span class="brand-copy">SAKAEMACHI <span>LOCAL GUIDE</span></span></div><div class="lang" aria-label="Language"><button id="ja" type="button" class="active" aria-pressed="true">日本語</button><button id="en" type="button" aria-pressed="false">EN</button></div></div><div class="hero hero-with-photo">
  <img class="hero-photo" src="/sakaemachi-market-night.webp" alt="" width="1440" height="960" fetchpriority="high" decoding="async">
