@@ -237,8 +237,8 @@ function openStateBadge(x){
   const week=venueHoursSchedule(h.ja,older);
   const st=venueHoursState(week,new Date());
   if(!st)return{cls:'unknown',text:tr('営業状況：要確認','Hours: check before visiting')};
-  if(st.state==='open')return{cls:'open',text:tr('通常営業時間では営業中','Open now (regular hours)')};
-  if(st.state==='day-off')return{cls:'closed',text:tr('本日は定休日','Closed today (regular day off)')};
+  if(st.kind==='open')return{cls:'open',text:tr('通常営業時間では営業中','Open now (regular hours)')};
+  if(st.kind==='day-off')return{cls:'closed',text:tr('本日は定休日','Closed today (regular day off)')};
   return{cls:'closed',text:tr('通常営業時間では営業時間外','Outside regular hours')};
 }
 function sourceTypeLabel(kind){
