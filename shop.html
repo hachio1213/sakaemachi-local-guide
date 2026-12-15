@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="栄町市場ガイドの店舗詳細。営業時間・定休日、喫煙、決済、平均予算を出典・確認日付きで表示します。">
+<meta name="theme-color" content="#25251b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>店舗詳細｜栄町市場ガイド</title>
+<style>
+:root{--ink:#332519;--deep:#25251b;--bg:#fff8ed;--surface:#fffdf8;--line:#e9d7bc;--accent:#ffd084;--muted:#625347;--link:#763216;--red:#86352e;--rose:#f7e8e2;--ok:#2e6b3e;--okbg:#e3f0e4;--warn:#8a5a12;--warnbg:#fbf0d3;--closed:#8a2f28;--closedbg:#f7e3df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif;overflow-wrap:anywhere;padding-bottom:84px}
+.wrap{max-width:760px;margin:auto;padding-inline:clamp(14px,4vw,28px)}
+header,footer{background:var(--deep);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0}
+.brand{color:inherit;text-decoration:none;font-weight:850;letter-spacing:.05em;font-size:14px}
+.brand span{color:var(--accent)}
+.lang{display:flex;gap:4px;flex:none}
+.lang button{font:inherit;min-height:44px;padding:7px 14px;border:1px solid #789084;border-radius:100px;background:transparent;color:#fff;font-size:13px;cursor:pointer}
+.lang button.active{background:var(--accent);color:var(--deep);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+header :focus-visible,footer :focus-visible{outline-color:var(--accent)}
+.back-row{padding:14px 0 4px}
+.back-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:100px;background:var(--surface);color:var(--link);font-weight:750;text-decoration:none}
+main{padding:10px 0 30px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3.5vw,24px);box-shadow:0 2px 4px #62403308}
+.venue-banner{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:64px;margin:0 0 12px;padding:12px 14px;border-radius:10px;color:#fff;overflow:hidden}
+.venue-banner::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 88% 0%,#ffffff38,transparent 55%)}
+.venue-banner-genre{position:relative;font-weight:850;font-size:17px;line-height:1.3;text-shadow:0 1px 3px #0008}
+.venue-banner-tag{position:relative;flex:none;font-size:10px;font-weight:700;padding:2px 7px;border:1px solid #ffffff88;border-radius:100px;background:#00000055}
+.venue-banner-izakaya{background:linear-gradient(120deg,#6e2a20,#a8542f)}
+.venue-banner-restaurant{background:linear-gradient(120deg,#33523a,#6d7f3a)}
+.venue-banner-bar{background:linear-gradient(120deg,#2c2a4a,#5c3a5e)}
+h1{font-size:clamp(24px,6vw,34px);line-height:1.25;margin:4px 0 6px;font-weight:850}
+.intro{color:var(--muted);margin:0 0 10px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.badge{display:inline-flex;align-items:center;min-height:32px;padding:4px 11px;border-radius:100px;font-size:13px;font-weight:750;border:1px solid var(--line);background:#fff}
+.badge.open{background:var(--okbg);color:var(--ok);border-color:#bcd6bf}
+.badge.closed{background:var(--closedbg);color:var(--closed);border-color:#e4c2bb}
+.badge.unknown{background:var(--warnbg);color:var(--warn);border-color:#ecd9a8}
+.check-note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.details{margin:14px 0 4px}
+.details>div{display:grid;grid-template-columns:6.2em minmax(0,1fr);column-gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.details>div:last-child{border-bottom:0}
+.details b{font-size:13px;color:var(--muted);line-height:1.5}
+.details span{font-weight:650;line-height:1.5}
+.details>div>:nth-child(n+3){grid-column:2}
+.hour-source{display:block;width:fit-content;max-width:100%;margin-top:4px;line-height:1.45;overflow-wrap:anywhere;font-size:13px;color:var(--link)}
+.hour-date{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.venue-hours-line[data-hours-state="day-off"],.venue-hours-line[data-hours-state="closed"]{color:var(--closed)}
+h2{font-size:17px;margin:22px 0 8px}
+.source-links{display:flex;flex-wrap:wrap;column-gap:16px}
+.source-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--link);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.actions a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:10px;font-weight:800;text-decoration:none;font-size:15px}
+.actions .map-btn{background:var(--red);color:#fff}
+.actions .guide-btn{border:1px solid var(--line);background:#fff;color:var(--red)}
+.not-found{text-align:center;padding:36px 10px}
+.sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fffdf8f2;backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px clamp(14px,4vw,28px) calc(10px + env(safe-area-inset-bottom))}
+.sticky-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.sticky-inner a,.sticky-inner button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;font:inherit;font-weight:850;font-size:15px;text-decoration:none;cursor:pointer}
+.sticky-back{border:1px solid var(--line);background:#fff;color:var(--link)}
+.sticky-map{border:0;background:var(--red);color:#fff}
+footer{padding:22px 0 30px;font-size:14px}
+footer a{color:var(--accent)}
+@media (max-width:420px){.details>div{grid-template-columns:5.4em minmax(0,1fr)}}
+</style></head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="/">SAKAEMACHI <span>LOCAL GUIDE</span></a>
+<div class="lang" role="group" aria-label="Language">
+<button type="button" id="ja" class="active" aria-pressed="true">日本語</button>
+<button type="button" id="en" aria-pressed="false">English</button>
+</div></div></header>
+<div class="wrap back-row"><a class="back-link" href="/" id="backTop">← <span data-ja="店舗一覧へ戻る" data-en="Back to listings">店舗一覧へ戻る</span></a></div>
+<main class="wrap" id="main"><div class="card" id="detail" aria-live="polite"></div></main>
+<footer><div class="wrap">
+<strong>SAKAEMACHI LOCAL GUIDE</strong>
+<p data-ja="当サイトは独立した非公式ガイドであり、各店舗・栄町市場とは関係ありません。掲載情報は変わることがあります。来店前に店舗へご確認ください。" data-en="This is an independent, unofficial guide, not affiliated with any venue or Sakaemachi Market. Details may change; confirm with the venue before visiting.">当サイトは独立した非公式ガイドであり、各店舗・栄町市場とは関係ありません。掲載情報は変わることがあります。来店前に店舗へご確認ください。</p>
+<p data-ja="20歳未満の飲酒は法律で禁止されています。" data-en="Drinking alcohol under the age of 20 is prohibited by law in Japan.">20歳未満の飲酒は法律で禁止されています。</p>
+<p><span data-ja="運営者：" data-en="Operator: ">運営者：</span>はちを · <a href="/privacy.html" data-ja="プライバシーポリシー" data-en="Privacy policy">プライバシーポリシー</a> · <a href="/#correction" data-ja="掲載リクエスト・情報修正" data-en="Listing requests & corrections">掲載リクエスト・情報修正</a></p>
+<p>© 2026 はちを</p>
+</div></footer>
+<nav class="sticky-bar" id="stickyBar" aria-label="Actions"><div class="sticky-inner">
+<button type="button" class="sticky-back" id="stickyBack">← <span data-ja="一覧へ戻る" data-en="Back">一覧へ戻る</span></button>
+<a class="sticky-map" id="stickyMap" target="_blank" rel="noopener noreferrer" data-ja="地図を見る" data-en="View map">地図を見る</a>
+</div></nav>
+<script src="venues.js"></script>
+<script>
+let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ja';
+const $=id=>document.getElementById(id),tr=(a,b)=>lang==='ja'?a:b;
+const payments={cash:['現金','Cash'],card:['カード','Card'],qr:['QR決済','QR payment'],electronic:['電子マネー','E-money']};
+const cats={izakaya:['居酒屋','Izakaya'],restaurant:['飲食店','Restaurant'],bar:['バー','Bar']};
+const label=x=>x?x[lang==='ja'?0:1]:tr('未確認','Unconfirmed');
+const areaLabels={'場内':['場内（市場の中）','Inside the market'],'場外':['場外（入口まわり）','Just outside the market'],'周辺':['周辺の通り','Nearby streets']};
+function element(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function externalLink(url,ja,en){if(!url||!url.startsWith('https://'))return null;const a=element('a',tr(ja,en));a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+
+const mapRows=new Map();
+function candidatePayment(x){if(x.paymentFallback)return {methods:['cash'],ja:'現金のみ（暫定・店舗確認前）',en:'Cash only (provisional; not verified with the venue)',kind:'tentative',sourceName:'ガイドの暫定設定',sourceEn:'Provisional guide setting'};const o=x.owner,pi=x.paymentInfo;if(pi?.kind==='provided'||pi?.kind==='official'||pi?.supplementOwner||!(o?.payJa||o?.payEn||o?.payment?.length))return pi;return {methods:o.payment||[],ja:o.payJa,en:o.payEn,url:o.url,sourceName:o.sourceKind==='Instagram'?'店舗公式Instagram':'店舗発信情報',sourceEn:o.sourceKind==='Instagram'?'Official venue Instagram':'Owner-published information',checked:o.checked,kind:'owner'}}
+function cashDefault(){return tr('決済方法は未確認（現金も要確認）','Payment methods unconfirmed (including cash)')}
+function budgetDisplayText(bi){const v=(lang==='en'?bi.en:bi.ja)||'';if(!bi.menuEstimate||bi.menuEstimate.method==='fixedSet')return v;return v.replace(/^(約|Approx\.\s*¥)([\d,]+)(?=円|\s|$)/i,(_,p,n)=>p+(Math.floor(Number(n.replace(/,/g,''))/10)*10).toLocaleString('en-US'));}
+function hoursSourceOlderThanThreeYears(value, now = new Date()){
+ const raw=String(value||'').trim().match(/^(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?$/);
+ if(!raw)return false;
+ const year=Number(raw[1]),month=Number(raw[2]);
+ if(year<1900||month<1||month>12)return false;
+ const maxDay=new Date(Date.UTC(year,month,0)).getUTCDate(),day=raw[3]?Number(raw[3]):maxDay;
+ if(day<1||day>maxDay)return false;
+ const jst=new Date(now.getTime()+9*60*60*1000), cutoffYear=jst.getUTCFullYear()-3,cutoffMonth=jst.getUTCMonth()+1;
+ const cutoffDay=Math.min(jst.getUTCDate(),new Date(Date.UTC(cutoffYear,cutoffMonth,0)).getUTCDate());
+ return Date.UTC(year,month-1,day)<Date.UTC(cutoffYear,cutoffMonth-1,cutoffDay);
+}
+// Interpret only explicit weekly hours. Keep the source text when exceptions
+// or an uncertain closing time make a reliable label impossible.
+const WEEKDAYS='日月火水木金土';
+const weeklyHoursCache=new Map();
+const daySpecRx='[日月火水木金土平曜~〜～–\\-・、,]+';
+function hoursDaySet(input){
+ const spec=input.replace(/曜(?:日)?/g,'').replace(/[\s・、,]/g,'');
+ if(spec==='平日')return [1,2,3,4,5];
+ if(!spec||!/^[日月火水木金土~〜～–-]+$/.test(spec))return null;
+ const out=new Set();
+ for(let i=0;i<spec.length;i++){
+  const start=WEEKDAYS.indexOf(spec[i]);if(start<0)return null;
+  if(/[~〜～–-]/.test(spec[i+1]||'')){
+   const end=WEEKDAYS.indexOf(spec[i+2]);if(end<0)return null;
+   for(let d=start;;d=(d+1)%7){out.add(d);if(d===end)break;}
+   i+=2;
+  }else out.add(start);
+ }
+ return [...out];
+}
+function parseWeeklyHours(input){
+ if(!input)return null;
+ const raw=String(input).normalize('NFKC');
+ let text=raw.replace(/\([^)]*\)/g,'');
+ if(/祝|第\s*\d|毎月|旧盆|\d{1,2}月\d{1,2}日|閉店予定|頃|閉店時間|閉店時刻|時間変動|時間変更|閉店時刻は変動|夕方開店|別媒体では|早じまい|連休時は営業|臨休あり|競りのない|現在は要確認/.test(text)||
+    /\([^)]*(?:別媒体では|閉店時刻は変動|時間変動|夕方開店|現在は要確認|連休時は営業|連休は変更|早じまい|臨休あり|[日月火水木金土][^)]*(?:まで|翌\d))[^)]*\)/.test(raw))return null;
+ const week=Array.from({length:7},()=>null), closed=new Set();
+ let defaultSlots=null,otherDaysClosed=false;
+ const rangeRx=/^(\d{1,2}):(\d{2})\s*[-–〜～~]\s*(翌)?(\d{1,2}):(\d{2})$/;
+ const pieces=text.split(/\/|[、,](?=\s*(?:[日月火水木金土平]|不定休))/);
+ for(const piece of pieces){
+  let part=piece.trim();if(!part)continue;
+  part=part.replace(/^(?:ランチ|居酒屋)\s+(?=\d)/,'');
+  if(/^(?:不定休(?:[・、,].*)?|定休日なし|定休なし|年中無休|無休|休業なし|他曜日休|休業日(?:は)?(?:要確認|未確認|SNSで確認))$/.test(part)){
+   if(part==='他曜日休')otherDaysClosed=true;
+   continue;
+  }
+  const off=part.match(new RegExp('^('+daySpecRx+')(?:定休|休み?)(?:[・、,](?:不定休|ほか不定休|臨休あり))?$'));
+  if(off){const ds=hoursDaySet(off[1]);if(!ds)return null;ds.forEach(d=>closed.add(d));continue;}
+  const match=part.match(new RegExp('^('+daySpecRx+')\\s*(?=\\d{1,2}:)'));
+  const days=match?hoursDaySet(match[1]):null;if(match&&!days)return null;
+  if(match)part=part.slice(match[0].length);
+  const slots=[];
+  for(const span of part.split(/[・、,]/)){
+   const r=span.trim().match(rangeRx);if(!r)return null;
+   const sh=+r[1],sm=+r[2],eh=+r[4],em=+r[5];
+   if(sh>23||sm>59||eh>24||em>59||(eh===24&&(em!==0||r[3])))return null;
+   const start=sh*60+sm,end=eh*60+em+(r[3]?1440:0);
+   if(end<=start||end-start>1440)return null;
+   slots.push([start,end]);
+  }
+  slots.sort((a,b)=>a[0]-b[0]);
+  if(!days){if(defaultSlots)return null;defaultSlots=slots;}
+  else for(const d of days){if(week[d])return null;week[d]=slots;}
+ }
+ for(let d=0;d<7;d++){
+  if(closed.has(d)){if(week[d])return null;week[d]=[];}
+  else if(week[d]===null)week[d]=defaultSlots||(otherDaysClosed?[]:null);
+ }
+ return week.some(day=>day?.length)?week:null;
+}
+function venueHoursSchedule(ja,old){
+ if(old)return null;
+ if(!weeklyHoursCache.has(ja)){
+  const regular=parseWeeklyHours(ja);
+  const off=Array.from({length:7},()=>null);
+  const raw=String(ja||'').normalize('NFKC');
+  if(!regular&&!/祝|臨休|連休|現在は要確認|ほか休|閉店予定|競りのない/.test(raw)){
+   const plain=raw.replace(/\([^)]*\)/g,'');
+   for(const piece of plain.split('/')){
+    const m=piece.trim().match(new RegExp('^('+daySpecRx+')(?:定休|休み?)(?:[・、,]不定休)?$'));
+    if(m)hoursDaySet(m[1])?.forEach(d=>off[d]=[]);
+   }
+  }
+  weeklyHoursCache.set(ja,regular||(off.some(Array.isArray)?off:null));
+ }
+ return weeklyHoursCache.get(ja);
+}
+function venueHoursState(week,now=new Date()){
+ if(!week)return null;
+ const local=new Date(now.getTime()+9*3600000),day=local.getUTCDay();
+ const minute=local.getUTCHours()*60+local.getUTCMinutes(),today=week[day],yesterday=week[(day+6)%7];
+ if(yesterday?.some(([a,b])=>minute+1440>=a&&minute+1440<b)||today?.some(([a,b])=>minute>=a&&minute<b))return {kind:'open'};
+ if(today===null||(!yesterday&&minute<360))return null;
+ if(!today.length)return {kind:'day-off'};
+ for(let ahead=0;ahead<=7;ahead++){
+  const d=(day+ahead)%7,slots=week[d];
+  if(slots===null)return {kind:'closed'};
+  const next=slots.find(([a])=>ahead>0||a>minute);
+  if(next)return {kind:'closed',day:d,ahead,start:next[0]};
+ }
+ return {kind:'closed'};
+}
+function setVenueHoursLine(line,now){
+ const info=line.venueHours, state=venueHoursState(info.week,now);
+ const langEn=lang==='en',regular=info.regular;
+ let value=regular,showRegular=false;
+ if(state?.kind==='day-off'){value=tr('定休日','Regular day off');showRegular=true;}
+ if(state?.kind==='closed'){
+  const time=state.start===undefined?'':String(Math.floor(state.start/60)).padStart(2,'0')+':'+String(state.start%60).padStart(2,'0');
+  const day=!state.ahead?'':state.ahead===1?tr('明日 ','Tomorrow '):langEn?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][state.day]+' ':WEEKDAYS[state.day]+'曜 ';
+  value=time?tr('現在営業終了 '+day+time+'〜','Currently closed · '+day+time):tr('現在営業終了','Currently closed');
+  showRegular=true;
+ }
+ line.textContent=value;
+ line.dataset.hoursState=state?.kind||'';
+ const note=line.nextElementSibling;
+ if(note){note.hidden=!showRegular;note.style.display=showRegular?'':'none';}
+}
+function addVenueHoursLine(box,ja,regular,older=false){
+ const line=box.querySelector('span');
+ const note=element('small',tr('通常の営業時間：','Regular hours: ')+regular,'hour-date regular-hours-note');
+ line.after(note);
+ line.classList.add('venue-hours-line');
+ line.venueHours={week:venueHoursSchedule(ja,older),regular};
+ setVenueHoursLine(line,new Date());
+}
+function venueBanner(x){const banner=element('div','','venue-banner venue-banner-'+(cats[x.category]?x.category:'izakaya'));banner.setAttribute('aria-hidden','true');banner.append(element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('イメージ','Illustrative image'),'venue-banner-tag'));return banner}
+function venueIntro(x){if(lang==='en'){const area=areaLabels[x.area]?.[1];return [label(cats[x.category]),area].filter(Boolean).join(' · ')}return [x.area,x.genre].filter(Boolean).join('の')}
+
+function openStateBadge(x){
+  const h=x.hoursInfo;
+  if(!h?.ja)return{cls:'unknown',text:tr('営業状況：要確認','Hours: check before visiting')};
+  const older=hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===x.owner?.url?x.owner?.sourceUpdated:null));
+  const week=venueHoursSchedule(h.ja,older);
+  const st=venueHoursState(week,new Date());
+  if(!st)return{cls:'unknown',text:tr('営業状況：要確認','Hours: check before visiting')};
+  if(st.state==='open')return{cls:'open',text:tr('通常営業時間では営業中','Open now (regular hours)')};
+  if(st.state==='day-off')return{cls:'closed',text:tr('本日は定休日','Closed today (regular day off)')};
+  return{cls:'closed',text:tr('通常営業時間では営業時間外','Outside regular hours')};
+}
+function sourceTypeLabel(kind){
+  return kind==='provided'?tr('提供情報','Information supplied to the guide')
+    :kind==='official'||kind==='owner'?tr('店舗発信','Owner-published')
+    :kind==='previousRef'?tr('過去情報・参考','Historical reference')
+    :kind==='conflict'?tr('情報相違・要確認','Conflicting sources')
+    :kind==='tentative'?tr('暫定・店舗確認前','Provisional; not verified')
+    :tr('第三者掲載・参考','Third-party reference');
+}
+function addSource(box,info,jaPrefix,enPrefix){
+  if(!info)return;
+  if(info.kind)box.append(element('small',sourceTypeLabel(info.kind),'hour-date'));
+  if(info.url){const link=externalLink(info.url,jaPrefix+(info.sourceName||''),enPrefix+(info.sourceEn||info.sourceName||''));if(link){link.className='hour-source';box.append(link)}}
+  else if(info.sourceName)box.append(element('small',tr(jaPrefix,enPrefix)+(lang==='en'?(info.sourceEn||info.sourceName):info.sourceName),'hour-date'));
+  if(info.checked)box.append(element('small',(info.kind==='provided'?tr('情報提供日：','Reported: '):tr('閲覧日：','Reviewed: '))+info.checked+(info.sourceUpdated?tr('／元情報更新：',' / Source updated: ')+info.sourceUpdated:''),'hour-date'));
+}
+function renderDetail(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-ja]').forEach(e=>e.textContent=e.dataset[lang]);
+  for(const id of['ja','en']){$(id).classList.toggle('active',id===lang);$(id).setAttribute('aria-pressed',String(id===lang))}
+  const id=new URLSearchParams(location.search).get('id');
+  const x=CANDIDATES.find(v=>v.reviewKey===id);
+  const box=$('detail');box.replaceChildren();
+  if(!x){
+    document.title=tr('店舗が見つかりません','Venue not found')+tr('｜栄町市場ガイド',' | Sakaemachi Local Guide');
+    $('stickyBar').hidden=true;document.body.style.paddingBottom='0';
+    const nf=element('div','','not-found');
+    nf.append(element('h1',tr('店舗が見つかりませんでした','Venue not found')),
+      element('p',tr('URLが変わったか、掲載が終了した可能性があります。一覧から探し直してください。','The URL may have changed or the listing may have ended. Please search again from the listings.')));
+    const a=element('a',tr('店舗一覧へ戻る','Back to listings'),'back-link');a.href='/';nf.append(a);
+    box.append(nf);return;
+  }
+  document.title=x.name+tr('｜栄町市場ガイド',' | Sakaemachi Local Guide');
+  const o=x.owner,h=x.hoursInfo,si=x.smokingInfo,pi=candidatePayment(x),bi=x.budgetInfo;
+  const unknown=tr('未確認','Unconfirmed');
+  box.append(venueBanner(x),element('h1',x.name),element('p',venueIntro(x),'intro'));
+  const badges=element('div','','badges');
+  const st=openStateBadge(x);
+  badges.append(element('span',st.text,'badge '+st.cls));
+  badges.append(element('span',label(areaLabels[x.area])||x.area,'badge'));
+  badges.append(element('span',x.genre,'badge'));
+  if(bi)badges.append(element('span',tr('予算 ','Budget ')+budgetDisplayText(bi),'badge'));
+  const smokeText=(lang==='en'?o?.smokingEn:o?.smokingJa)||(lang==='en'?si?.en:si?.ja);
+  if(smokeText)badges.append(element('span',smokeText,'badge'));
+  box.append(badges);
+  const checkNote=(lang==='en'?h?.statusEn:h?.statusJa)||((o||h?.kind==='official'||h?.kind==='owner')?tr('店舗発信情報あり・営業状況は要確認','Owner-published details; check current operation'):tr('営業状況は来店前に要確認','Check current operation before visiting'));
+  box.append(element('p',checkNote+(o?tr('（店舗発信情報の閲覧日：',' (owner information reviewed: ')+o.checked+'）':''),'check-note'));
+  const d=element('div','','details');
+  const vals=[
+    [tr('営業時間・定休日','Hours / closed days'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||unknown],
+    [tr('場所','Area'),label(areaLabels[x.area])||x.area],
+    [tr('ジャンル','Genre'),x.genre+'（'+label(cats[x.category])+'）'],
+    [tr('住所','Address'),x.address||unknown],
+    [tr('喫煙','Smoking'),smokeText||unknown],
+    [tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):pi?[pi.methods?.map(v=>label(payments[v])).filter(Boolean).join(' · '),lang==='en'?pi.en:pi.ja].filter(Boolean).join(' / '):'')||cashDefault()],
+    [tr('平均予算（1人）','Typical budget (per person)'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):['izakaya','bar'].includes(x.category)?tr('（従来の参考予算・メニュー試算未確認）',' (previous reference; menu estimate unconfirmed)'):tr(bi.review?'（口コミ目安）':'（掲載目安）',bi.review?' (review estimate)':' (listed estimate)')))):unknown]
+  ];
+  for(const[title,value]of vals){const b=element('div');b.append(element('b',title),element('span',value));d.append(b)}
+  if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.firstElementChild,h.ja,vals[0][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
+  if(x.foodLastOrder){const lo=x.foodLastOrder,b=d.firstElementChild;b.append(element('small',tr('料理の注文締切：','Food last order: ')+(lang==='en'?lo.en:lo.ja),'hour-date'));if(lo.url&&lo.url!==h?.url){const link=externalLink(lo.url,'料理の注文締切の出典','Food last order source');if(link){link.className='hour-source';b.append(link)}}}
+  addSource(d.children[0],h,'営業時間の出典：','Hours source: ');
+  if(h?.altUrl){const alt=externalLink(h.altUrl,h.altJa,h.altEn);if(alt){alt.className='hour-source';d.children[0].append(alt)}}
+  if(h&&hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)))d.children[0].append(element('small',tr('営業時間の出典は更新から3年超。来店前に要確認。','Hours source is over three years old; confirm before visiting.'),'hour-date'));
+  addSource(d.children[4],si,'喫煙情報の出典：','Smoking source: ');
+  if(si?.alt){const alt=externalLink(si.alt.url,'別の出典：'+si.alt.sourceName,'Additional source: '+(si.alt.sourceEn||si.alt.sourceName));if(alt){alt.className='hour-source';d.children[4].append(alt)}}
+  if(pi?.provider)d.children[5].append(element('small',tr('決済サービス：','Payment provider: ')+(lang==='en'?'AirPAY':pi.provider),'hour-date'));
+  if(pi?.providerNoteJa)d.children[5].append(element('small',tr(pi.providerNoteJa,pi.providerNoteEn||pi.providerNoteJa),'hour-date'));
+  addSource(d.children[5],pi,'決済情報の出典：','Payment source: ');
+  if(pi?.kind==='conflict')d.children[5].append(element('small',tr('情報相違・該当決済は要確認','Conflicting sources; check payment method'),'hour-date'));
+  for(const alt of pi?.alts||[]){const link=externalLink(alt.url,'別の決済出典：'+alt.sourceName,'Additional payment source: '+(alt.sourceEn||alt.sourceName));if(link){link.className='hour-source';d.children[5].append(link)}}
+  if(bi?.menuEstimate)d.children[6].append(element('small',lang==='en'?bi.detailEn:bi.detailJa,'hour-date'));
+  addSource(d.children[6],bi,'予算の出典：','Budget source: ');
+  for(const s of bi?.sources||[]){const el=externalLink(s.url,s.sourceName,s.sourceEn||s.sourceName);if(el){el.className='hour-source';d.children[6].append(el)}}
+  box.append(d);
+  if(x.senberoInfo){const s=x.senberoInfo;
+    box.append(element('h2',tr('せんべろセット','Senbero deal')));
+    box.append(element('p',(Number.isFinite(s.price)?(lang==='en'?'¥'+s.price.toLocaleString('en-US'):s.price.toLocaleString('ja-JP')+'円'):tr('料金要確認','Price unconfirmed'))+' · '+(lang==='en'?s.en:s.ja)));
+    box.append(element('p',lang==='en'?s.conditionsEn:s.conditions,'check-note'));
+    const link=element('a',tr('せんべろの条件・出典を見る','See senbero terms and sources'));link.href='senbero.html#offer-'+encodeURIComponent(x.reviewKey);link.className='hour-source';box.append(link);
+  }
+  const mapUrl=/^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+$/.test(x.googleMapsUrl||'')?x.googleMapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+' '+x.address);
+  const actions=element('div','','actions');
+  const map=element('a',tr('地図を見る','View map'),'map-btn');map.href=mapUrl;map.target='_blank';map.rel='noopener noreferrer';actions.append(map);
+  if(Object.hasOwn(SHOP_GUIDE_PAGES,x.name)){const g=element('a',tr('店舗別ガイドも見る','See the venue guide page'),'guide-btn');g.href=SHOP_GUIDE_PAGES[x.name];actions.append(g)}
+  box.append(actions);
+  $('stickyMap').href=mapUrl;$('stickyBar').hidden=false;document.body.style.paddingBottom='';
+  const links=element('div','','source-links');
+  if(x.instagram&&x.instagram!==o?.url)links.append(externalLink(x.instagram,x.name==='ウラ酔醒'?'Instagram投稿（参考）':'Instagram（店舗案内リンク）',x.name==='ウラ酔醒'?'Instagram post (reference)':'Instagram (listed account)'));
+  if(o)links.append(externalLink(o.url,o.sourceKind==='Instagram'?'店舗発信情報の出典：Instagram':'店舗発信情報の出典：食べログ',o.sourceKind==='Instagram'?'Owner information: Instagram':'Owner information: Tabelog'));
+  if(x.menuUrl&&x.outsideUrl===x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー・外観写真（参考）','Menu & storefront photos (reference)'));
+  else{if(x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー（参考）','Menu (reference)'));if(x.outsideUrl)links.append(externalLink(x.outsideUrl,'外観写真（参考）','Storefront photos (reference)'))}
+  if(x.source&&x.source.startsWith('https://')&&x.source!==x.menuUrl&&x.source!==x.outsideUrl&&x.source!==o?.url)links.append(externalLink(x.source,'店舗情報の出典','Listing source'));
+  if(x.officialUrl&&x.officialUrl!==h?.url)links.append(externalLink(x.officialUrl,'店舗公式ページ','Official venue page'));
+  if(links.childElementCount){box.append(element('h2',tr('店舗・関連リンク','Venue & reference links')),links)}
+  box.append(element('p',tr('情報が違う・古い場合は、','If anything looks wrong or outdated, '),'check-note'));
+  const corr=element('a',tr('掲載リクエスト・情報修正からお知らせください','let us know via the correction form'));corr.href='/#correction';corr.className='hour-source';box.lastChild.append(corr);
+}
+function goBack(){if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1)history.back();else location.href='/'}
+$('backTop').addEventListener('click',e=>{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}});
+$('stickyBack').onclick=goBack;
+$('ja').onclick=()=>{lang='ja';renderDetail()};
+$('en').onclick=()=>{lang='en';renderDetail()};
+renderDetail();
+setInterval(()=>{document.querySelectorAll('.venue-hours-line').forEach(line=>setVenueHoursLine(line,new Date()))},60000);
+</script>
+</body></html>
