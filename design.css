@@ -904,3 +904,169 @@ main.wrap{padding-top:8px}
   main.wrap{padding-top:4px}
   .panel.filters{margin-top:0;padding:6px 14px 12px}
 }
+
+/* ============================================================
+   Pro director pass (2026-12-17, user: 「プロの目線で思うように」)
+   One system, four colours only: black / red / gold / grey.
+   Red is semantic only (action, selected, result, live-now).
+   Closed / unconfirmed sink into grey. Spacing on an 8px scale.
+   Type: Mincho for names & headings, Gothic for everything else.
+   Hierarchy: shop name > genre > today's hours > the rest.
+   ============================================================ */
+:root{
+  --black:#000;--grey-950:#0a0a0a;--grey-900:#141414;--grey-800:#1f1f1f;
+  --grey-700:#3a3a3a;--grey-400:#9a9a9a;--grey-200:#d9d9d9;
+  --paper:#f4f1ea;--gold:#c9973f;--gold-2:#e8c98f;
+  --red:#a8321f;--red-bright:#c93b22;
+  --ink:var(--paper);--deep:var(--black);--bg:var(--black);
+  --surface:var(--grey-900);--line:rgba(255,255,255,.16);
+  --muted:var(--grey-400);--link:var(--gold-2);--cream:var(--paper);
+  --accent:var(--gold-2);--night:var(--black);
+  --shadow-s:none;--shadow-m:none;--shadow-l:none;--r:16px;
+}
+html,body{background:var(--black)}
+body{color:var(--paper);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,.hero h1,.visit-link span,.venue-banner-genre,
+#cards .card h3,#candidateCards .card h3,main .card h3{
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+h2::after{background:linear-gradient(90deg,var(--gold),transparent);height:2px;width:48px}
+main p,main li,main td,main th{color:var(--grey-200)}
+main a{color:var(--gold-2)}
+main a:hover{color:var(--paper)}
+
+/* Header / hero: black, gold hairline, red only on the action */
+.top{background:rgba(0,0,0,.88);border-bottom:1px solid rgba(201,151,63,.35)}
+.lang button{border-color:var(--grey-700);color:var(--grey-200)}
+.lang button.active{background:var(--gold);color:#000;border-color:var(--gold)}
+.hero.hero-with-photo{border:1px solid rgba(201,151,63,.35);border-radius:24px}
+.hero-site-name{color:var(--gold-2)}
+.hero-scope,.hero-deck,.hero p{color:var(--paper)}
+.hero h1{color:#fff}
+.hero small{color:var(--gold-2)}
+.hero-count-badge{background:var(--gold);color:#000;box-shadow:none}
+.access-note{background:rgba(0,0,0,.55);border-color:rgba(201,151,63,.5);color:var(--paper)}
+.access-note::before{color:var(--red-bright)}
+.hero .hero-find,.hero-with-photo .hero-actions .action{
+  background:var(--red);color:#fff;box-shadow:none;border-radius:999px}
+.hero .hero-find:hover{background:var(--red-bright);box-shadow:none}
+
+/* Scene cards: kill the rainbow. One black/grey system, gold hairline. */
+.visit-rail{padding:16px 0 24px}
+.visit-rail h2{color:var(--paper)}
+.visit-links{gap:8px}
+.visit-link,.visit-link:nth-child(n){
+  background:linear-gradient(160deg,var(--grey-800),var(--grey-950));
+  border:1px solid var(--grey-700);border-top:2px solid var(--gold);
+  border-radius:16px;box-shadow:none;min-height:112px;padding:16px}
+.visit-link::after{color:var(--gold-2);text-shadow:none}
+.visit-link span{color:#fff;font-size:18px;letter-spacing:.04em}
+.visit-link small{color:var(--grey-400)}
+.visit-link:hover{border-color:var(--gold);box-shadow:none;transform:translateY(-2px)}
+
+/* Search & filters: tourists filter first — make it the clearest block */
+.panel.filters{padding:16px}
+.filters label,.genre-label{color:var(--grey-400);letter-spacing:.08em}
+.filters .query-search #q,.filters select,input,select,textarea{
+  background:var(--grey-900);color:var(--paper);
+  border:1px solid var(--grey-700);border-radius:12px;box-shadow:none}
+.filters .query-search #q{border-radius:999px}
+.filters .query-search #q:focus,.filters select:focus,input:focus,select:focus,textarea:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,151,63,.25)}
+input::placeholder,textarea::placeholder{color:var(--grey-400)}
+.query-search-button,.filter-search-button{
+  background:var(--red);color:#fff;box-shadow:none;border-radius:999px}
+.query-search-button:hover,.filter-search-button:hover{background:var(--red-bright)}
+#filterPanel>summary{background:var(--grey-900);color:var(--paper);
+  border:1px solid var(--grey-700);border-radius:16px;box-shadow:none}
+#filterPanel>summary:hover,#filterPanel[open]>summary{background:var(--grey-800)}
+.filter-summary-hint{color:var(--gold-2)}
+.genre-chips{gap:8px}
+.genre-chip{background:var(--grey-900);color:var(--paper);
+  border:1px solid var(--grey-700);box-shadow:none;border-radius:999px}
+.genre-chip:hover{border-color:var(--gold)}
+.genre-chip .chip-count{background:var(--grey-800);color:var(--grey-400)}
+.genre-chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff;box-shadow:none}
+.genre-chip[aria-pressed="true"] .chip-count{background:rgba(0,0,0,.35);color:#fff}
+.genre-more>summary{background:transparent;color:var(--gold-2);border:0}
+.open-only-label{background:var(--grey-900);color:var(--paper);border:1px solid var(--grey-700);border-radius:12px}
+.open-only-label input{accent-color:var(--red)}
+.filter-reset{background:rgba(0,0,0,.92);border:1px solid var(--grey-700);border-radius:16px;box-shadow:none}
+.clear-filters{background:transparent;color:var(--grey-200);border:1px solid var(--grey-700);border-radius:999px}
+/* Result count: red means "this is your result" */
+#count,#candidateCount{color:var(--paper)}
+#count:not(:empty),#candidateCount:not(:empty){
+  background:transparent;border:0;border-bottom:2px solid var(--red);
+  border-radius:0;padding:8px 16px}
+
+/* Venue list: name > genre > today's hours > rest. White dividers. */
+#cards .card,#candidateCards .card,.cards .card,main .card{
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  border-bottom:1px solid rgba(255,255,255,.85);color:var(--paper)}
+#cards .card h3,#candidateCards .card h3,main .card h3{
+  color:#fff;text-shadow:none;letter-spacing:.03em}
+#cards .venue-intro,#candidateCards .venue-intro,main .card .venue-intro{color:var(--grey-400)}
+.venue-banner,.venue-banner.venue-banner-izakaya,
+.venue-banner.venue-banner-restaurant,.venue-banner.venue-banner-bar{
+  background:linear-gradient(120deg,var(--grey-800),var(--grey-950));
+  border:1px solid var(--grey-700);border-left:3px solid var(--gold);
+  border-radius:12px;box-shadow:none}
+.venue-banner-genre{color:var(--gold-2)}
+.venue-banner-tag{background:rgba(0,0,0,.6);border:1px solid var(--grey-700);color:var(--grey-200)}
+#cards .details>div,#candidateCards .details>div,main .card .details>div{
+  background:transparent;border:0;border-radius:0;
+  border-bottom:1px solid rgba(255,255,255,.14);color:var(--grey-200)}
+#cards .details b,#candidateCards .details b,main .card .details b{
+  color:var(--grey-400);font-size:12px;letter-spacing:.12em;font-weight:700}
+#cards .details>div>span,#candidateCards .details>div>span,main .details>div>span{color:var(--paper)}
+/* Today's hours carry weight; budget recedes (tourists don't lead with price) */
+#cards .details .venue-hours-line,#candidateCards .details .venue-hours-line{
+  color:#fff;font-size:17px;font-weight:800;letter-spacing:.02em}
+#cards .details>div:nth-child(4),#candidateCards .details>div:nth-child(4),
+#cards .details>div:nth-child(4)>span,#candidateCards .details>div:nth-child(4)>span{
+  color:var(--grey-400);font-size:14px}
+#cards .daytime-badge,#candidateCards .daytime-badge{
+  background:transparent;border:1px solid var(--gold);color:var(--gold-2)}
+/* Live now = red. Nothing else gets red. */
+#cards .story-badge,#candidateCards .story-badge{
+  background:var(--red);border:1px solid var(--red);color:#fff}
+#cards .venue-actions .venue-map,#candidateCards .venue-actions .venue-map{
+  background:var(--red);color:#fff;box-shadow:none;border-radius:999px}
+#cards .venue-actions .venue-profile,#candidateCards .venue-actions .venue-profile,
+#cards .venue-actions .review-btn,#candidateCards .venue-actions .review-btn{
+  background:transparent;border:1px solid var(--grey-700);color:var(--paper);border-radius:999px}
+#cards .venue-actions .venue-profile:hover,#candidateCards .venue-actions .venue-profile:hover,
+#cards .venue-actions .review-btn:hover,#candidateCards .venue-actions .review-btn:hover{
+  background:var(--grey-800);border-color:var(--gold)}
+body #cards .venue-proof>summary,body #candidateCards .venue-proof>summary,
+body .venue-proof>summary{color:var(--grey-400)}
+body #cards .hour-source,body #candidateCards .hour-source,
+body #cards .source-links a,body #candidateCards .source-links a,
+body .hour-source,body .source-links a{color:var(--grey-400)}
+body #cards .hour-date,body #candidateCards .hour-date,body .hour-date{color:var(--grey-400)}
+#cards .card a,#candidateCards .card a,main .card a{color:var(--gold-2)}
+
+/* Panels, notes, footer: grey system, gold only as hairline */
+.panel{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.14);
+  border-bottom:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:none;color:var(--paper)}
+.note,.empty{background:var(--grey-900);border:1px solid var(--grey-700);color:var(--grey-200);border-radius:12px}
+#find,#candidateTitle{background:transparent;border:0;color:#fff;box-shadow:none}
+.links a,.map-link,.back-link,#shop-guides li a{
+  background:var(--grey-900);border:1px solid var(--grey-700);color:var(--gold-2);border-radius:999px}
+#shop-guides li a:hover{background:var(--grey-800)}
+.eyebrow{color:var(--gold-2)}
+.price{color:var(--grey-200)}
+.listing-notes>summary{background:var(--grey-900);border:1px solid var(--grey-700);color:var(--paper)}
+#reviewDialog{background:var(--grey-950);color:var(--paper);border:1px solid var(--grey-700)}
+footer{background:rgba(0,0,0,.85);border-top:1px solid rgba(201,151,63,.35);color:var(--grey-400)}
+footer strong{color:var(--gold-2);letter-spacing:.14em}
+#backToTop{background:var(--grey-900);color:var(--gold-2);border:1px solid var(--grey-700);box-shadow:none}
+
+@media(max-width:640px){
+  .visit-links{gap:8px}
+  .visit-link{min-height:104px;padding:16px}
+  .panel.filters{padding:8px 16px 16px}
+  #cards .card,#candidateCards .card{padding:24px 8px 16px}
+  #cards .details>div,#candidateCards .details>div{padding:8px 4px}
+}
