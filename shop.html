@@ -62,8 +62,16 @@ h2{font-size:17px;margin:22px 0 8px}
 .sticky-map{border:0;background:var(--red);color:#fff}
 footer{padding:22px 0 30px;font-size:14px}
 footer a{color:var(--accent)}
+
+.shop-map{margin-top:18px}
+.shop-map-frame{position:relative;height:280px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e5e5de}
+.shop-map-frame img{position:absolute;width:256px;height:256px}
+.shop-map-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px #0006);pointer-events:none}
+.shop-map-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.shop-map-credit{font-size:11px;color:var(--muted);margin:2px 0 0}
+.shop-map-credit a{color:var(--link)}
 @media (max-width:420px){.details>div{grid-template-columns:5.4em minmax(0,1fr)}}
-</style><link rel="stylesheet" href="design.css?v=20261216-7"></head>
+</style><link rel="stylesheet" href="design.css?v=20261216-8"></head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="/">SAKAEMACHI <span>LOCAL GUIDE</span></a>
@@ -86,6 +94,7 @@ footer a{color:var(--accent)}
 <a class="sticky-map" id="stickyMap" target="_blank" rel="noopener noreferrer" data-ja="地図を見る" data-en="View map">地図を見る</a>
 </div></nav>
 <script src="venues.js"></script>
+<script src="coordinates.js"></script>
 <script>
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ja';
 const $=id=>document.getElementById(id),tr=(a,b)=>lang==='ja'?a:b;
@@ -330,12 +339,42 @@ function renderDetail(){
     box.append(element('p',lang==='en'?s.conditionsEn:s.conditions,'check-note'));
     const link=element('a',tr('せんべろの条件・出典を見る','See senbero terms and sources'));link.href='senbero.html#offer-'+encodeURIComponent(x.reviewKey);link.className='hour-source';box.append(link);
   }
+
+  const mapSec=element('section','','shop-map');mapSec.id='map';
+  mapSec.append(element('h2',tr('場所','Location')));
+  const coord=(typeof VENUE_COORDS!=='undefined'&&x.reviewKey)?VENUE_COORDS[x.reviewKey]:null;
+  if(coord){
+    const frame=element('div','','shop-map-frame');frame.setAttribute('role','img');
+    frame.setAttribute('aria-label',tr(x.name+'の住所の目安位置の地図','Map showing the approximate address location of '+x.name));
+    const z=17,n=256*Math.pow(2,z),r=coord[0]*Math.PI/180;
+    const cx=(coord[1]+180)/360*n,cy=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+    const W=760,H=280,left=cx-W/2,top=cy-H/2;
+    for(let tx=Math.floor(left/256);tx<=Math.floor((left+W)/256);tx++)for(let ty=Math.floor(top/256);ty<=Math.floor((top+H)/256);ty++){
+      const img=document.createElement('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+      img.src='https://cyberjapandata.gsi.go.jp/xyz/std/'+z+'/'+tx+'/'+ty+'.png';
+      img.style.left='calc(50% + '+(tx*256-left-W/2)+'px)';img.style.top=(ty*256-top)+'px';
+      frame.append(img);
+    }
+    frame.append(element('span','📍','shop-map-pin'));
+    mapSec.append(frame);
+    const prec=coord[2]==='p'?tr('ピンは親番地の目安位置です。市場内の個別店舗の正確な位置ではありません。','The pin shows the parent address area, not the exact spot inside the market.')
+      :coord[2]==='c'?tr('ピンの位置は要確認です。住所の目安としてご覧ください。','Pin location needs confirmation; treat it as an approximate address guide.')
+      :tr('ピンは住所の目安位置です。市場内の個別店舗の正確な位置ではありません。','The pin shows the approximate address location, not the exact spot inside the market.');
+    mapSec.append(element('p',prec,'shop-map-note'));
+    const credit=element('p','','shop-map-credit');
+    const cl=externalLink('https://maps.gsi.go.jp/development/ichiran.html','出典：国土地理院（標準地図）に店舗の目安位置を追記','Map: Geospatial Information Authority of Japan, with approximate venue location added');
+    if(cl)credit.append(cl);
+    mapSec.append(credit);
+  }else{
+    mapSec.append(element('p',tr('住所：','Address: ')+(x.address||unknown)+tr('。地図上の位置は未確認のため、ピンは表示していません。下の「Googleマップで開く」からご確認ください。','. Map position is unconfirmed, so no pin is shown. Use the Google Maps link below.'),'shop-map-note'));
+  }
+  box.append(mapSec);
   const mapUrl=/^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+$/.test(x.googleMapsUrl||'')?x.googleMapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+' '+x.address);
   const actions=element('div','','actions');
-  const map=element('a',tr('地図を見る','View map'),'map-btn');map.href=mapUrl;map.target='_blank';map.rel='noopener noreferrer';actions.append(map);
+  const map=element('a',tr('Googleマップで開く','Open in Google Maps'),'map-btn');map.href=mapUrl;map.target='_blank';map.rel='noopener noreferrer';actions.append(map);
   if(Object.hasOwn(SHOP_GUIDE_PAGES,x.name)){const g=element('a',tr('店舗別ガイドも見る','See the venue guide page'),'guide-btn');g.href=SHOP_GUIDE_PAGES[x.name];actions.append(g)}
   box.append(actions);
-  $('stickyMap').href=mapUrl;$('stickyBar').hidden=false;document.body.style.paddingBottom='';
+  $('stickyMap').href='#map';$('stickyMap').removeAttribute('target');$('stickyBar').hidden=false;document.body.style.paddingBottom='';
   const links=element('div','','source-links');
   if(x.instagram&&x.instagram!==o?.url)links.append(externalLink(x.instagram,x.name==='ウラ酔醒'?'Instagram投稿（参考）':'Instagram（店舗案内リンク）',x.name==='ウラ酔醒'?'Instagram post (reference)':'Instagram (listed account)'));
   if(o)links.append(externalLink(o.url,o.sourceKind==='Instagram'?'店舗発信情報の出典：Instagram':'店舗発信情報の出典：食べログ',o.sourceKind==='Instagram'?'Owner information: Instagram':'Owner information: Tabelog'));
