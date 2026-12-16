@@ -453,7 +453,7 @@ body:has(>.sticky-bar){padding-bottom:calc(100px + env(safe-area-inset-bottom))}
    Root cause of "fixes not showing": design.css was referenced without a
    version query and without cache headers, so browsers/CDN kept serving
    an older design.css while HTML updated. HTML now references
-   design.css?v=20261216-5 and _headers forces revalidation.
+   design.css?v=20261216-6 and _headers forces revalidation.
    This layer also removes the decorative glow ellipses that overlapped
    text, and uses higher-specificity selectors so no earlier rule wins. */
 html{background:#f7ecdc}
@@ -505,3 +505,34 @@ header .hero.hero-with-photo::before{background:
   #candidateCards .venue-banner:not(.venue-banner-photo),
   main .venue-banner:not(.venue-banner-photo){min-height:64px;padding:12px 14px}
 }
+
+/* ---------- Polish 6: even scene grid + banner contrast (2026-12-16) ----------
+   Scene cards: 8 visible while the winter-party card shows (until
+   2027-02-01), 7 after it hides. The old ".visit-link:last-child{
+   grid-column:span 2}" assumed 7, so with 8 the last card wrapped to a
+   third row leaving the right half empty. Span only when the winter
+   card is actually hidden, so both states fill every row evenly
+   (desktop 4 cols, <=900px 2 cols). */
+header .visit-links .visit-link:nth-child(7),
+header .visit-links .visit-link:last-child{grid-column:auto}
+header .visit-links:has(>[data-winter-party][hidden]) .visit-link:last-child{grid-column:span 2}
+@media(max-width:900px){
+  header .visit-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Venue banner: lightest gradient ends (izakaya #e09a4e, restaurant
+   #93b765) gave weak white-text contrast. Add a dark scrim layer over
+   the colour gradient and a stronger text shadow; photo banners keep
+   their own bottom scrim. */
+.venue-banner.venue-banner-izakaya:not(.venue-banner-photo){
+  background-image:linear-gradient(rgba(24,12,4,.34),rgba(24,12,4,.34)),
+    linear-gradient(120deg,#9c4420,#cf7138 65%,#e09a4e)}
+.venue-banner.venue-banner-restaurant:not(.venue-banner-photo){
+  background-image:linear-gradient(rgba(12,20,8,.34),rgba(12,20,8,.34)),
+    linear-gradient(120deg,#3f6330,#6b9a4e 65%,#93b765)}
+.venue-banner.venue-banner-bar:not(.venue-banner-photo){
+  background-image:linear-gradient(rgba(14,10,26,.26),rgba(14,10,26,.26)),
+    linear-gradient(120deg,#452b5c,#6e4a8a 65%,#8a5ea3)}
+#cards .venue-banner:not(.venue-banner-photo) .venue-banner-genre,
+#candidateCards .venue-banner:not(.venue-banner-photo) .venue-banner-genre,
+main .venue-banner:not(.venue-banner-photo) .venue-banner-genre{
+  text-shadow:0 1px 3px rgba(0,0,0,.85),0 2px 10px rgba(0,0,0,.55)}
