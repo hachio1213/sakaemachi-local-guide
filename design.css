@@ -448,3 +448,60 @@ footer p{margin-block:8px}
 }
 /* Detail sticky bar: reserve space so it never covers body text */
 body:has(>.sticky-bar){padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+
+/* ---------- Polish 5: cache-proof final layer (2026-12-16) ----------
+   Root cause of "fixes not showing": design.css was referenced without a
+   version query and without cache headers, so browsers/CDN kept serving
+   an older design.css while HTML updated. HTML now references
+   design.css?v=20261216-5 and _headers forces revalidation.
+   This layer also removes the decorative glow ellipses that overlapped
+   text, and uses higher-specificity selectors so no earlier rule wins. */
+html{background:#f7ecdc}
+header .visit-links .visit-link::before{content:none;background:none}
+header .visit-links .visit-link{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;color:#fff;overflow:hidden;background-repeat:no-repeat}
+header .visit-links .visit-link span,header .visit-links .visit-link small{
+  position:relative;z-index:2;width:100%;text-align:center;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.7)}
+header .visit-links .visit-link:nth-child(1){background-color:#d98a2e;background-image:linear-gradient(135deg,#c4741c,#eda83f)}
+header .visit-links .visit-link:nth-child(2){background-color:#4a3a7d;background-image:linear-gradient(135deg,#372a63,#6350a3)}
+header .visit-links .visit-link:nth-child(3){background-color:#8a3b6e;background-image:linear-gradient(135deg,#74305c,#a8518a)}
+header .visit-links .visit-link:nth-child(4){background-color:#c14e2a;background-image:linear-gradient(135deg,#a83e20,#d96a3a)}
+header .visit-links .visit-link:nth-child(5){background-color:#2f7a54;background-image:linear-gradient(135deg,#256b48,#3f9c6e)}
+header .visit-links .visit-link:nth-child(6){background-color:#8f6d36;background-image:linear-gradient(135deg,#7a5c2a,#ab8648)}
+header .visit-links .visit-link:nth-child(7){background-color:#b8623a;background-image:linear-gradient(135deg,#9c4f2c,#cf7a4a)}
+header .visit-links .visit-link:nth-child(8){background-color:#b03a3a;background-image:linear-gradient(135deg,#982e2e,#c65050)}
+/* Venue banner: no glow ellipses, full colour, genre centred */
+#cards .venue-banner:not(.venue-banner-photo),
+#candidateCards .venue-banner:not(.venue-banner-photo),
+main .venue-banner:not(.venue-banner-photo){
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:72px;padding:14px 18px;background-repeat:no-repeat}
+.venue-banner:not(.venue-banner-photo)::before,
+.venue-banner:not(.venue-banner-photo)::after{content:none;background:none}
+#cards .venue-banner .venue-banner-genre,
+#candidateCards .venue-banner .venue-banner-genre,
+main .venue-banner .venue-banner-genre{
+  margin-inline:auto;text-align:center;color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.65)}
+.venue-banner.venue-banner-izakaya{background-color:#b8542a;background-image:linear-gradient(120deg,#9c4420,#cf7138 65%,#e09a4e)}
+.venue-banner.venue-banner-restaurant{background-color:#527a3e;background-image:linear-gradient(120deg,#3f6330,#6b9a4e 65%,#93b765)}
+.venue-banner.venue-banner-bar{background-color:#56386e;background-image:linear-gradient(120deg,#452b5c,#6e4a8a 65%,#8a5ea3)}
+.venue-banner-photo::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 45%,rgba(20,12,8,.72))}
+/* Hero: scrim only (no orange circle), badge clear of decoration */
+header .hero.hero-with-photo::before{background:
+  linear-gradient(92deg,rgba(16,9,4,.94) 0%,rgba(16,9,4,.84) 46%,rgba(16,9,4,.42) 80%,rgba(16,9,4,.20) 100%)}
+.hero-count-badge{position:relative;z-index:2;background:#f6dc9f;color:#2e1c06}
+/* Values: strict kinsoku so "・" and brackets do not orphan at line end */
+#cards .details>div>span,#candidateCards .details>div>span,.details>div>span{
+  line-break:strict;word-break:auto-phrase;overflow-wrap:break-word;text-wrap:pretty}
+@media(max-width:640px){
+  .wrap{padding-inline:10px}
+  header .hero.hero-with-photo{margin-inline:0;border-radius:18px}
+  header .visit-links .visit-link{min-height:84px;padding:12px 8px}
+  #cards .venue-banner:not(.venue-banner-photo),
+  #candidateCards .venue-banner:not(.venue-banner-photo),
+  main .venue-banner:not(.venue-banner-photo){min-height:64px;padding:12px 14px}
+}

@@ -63,7 +63,7 @@ h2{font-size:17px;margin:22px 0 8px}
 footer{padding:22px 0 30px;font-size:14px}
 footer a{color:var(--accent)}
 @media (max-width:420px){.details>div{grid-template-columns:5.4em minmax(0,1fr)}}
-</style><link rel="stylesheet" href="design.css"></head>
+</style><link rel="stylesheet" href="design.css?v=20261216-5"></head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="/">SAKAEMACHI <span>LOCAL GUIDE</span></a>
@@ -292,7 +292,6 @@ function renderDetail(){
   const vals=[
     [tr('営業時間・定休日','Hours / closed days'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||unknown],
     [tr('場所','Area'),label(areaLabels[x.area])||x.area],
-    [tr('ジャンル','Genre'),x.genre||label(cats[x.category])],
     [tr('住所','Address'),x.address||unknown],
     [tr('喫煙','Smoking'),smokeText||unknown],
     [tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):pi?[pi.methods?.map(v=>label(payments[v])).filter(Boolean).join(' · '),lang==='en'?pi.en:pi.ja].filter(Boolean).join(' / '):'')||cashDefault()],
@@ -304,16 +303,16 @@ function renderDetail(){
   addSource(d.children[0],h,'営業時間の出典：','Hours source: ');
   if(h?.altUrl){const alt=externalLink(h.altUrl,h.altJa,h.altEn);if(alt){alt.className='hour-source';d.children[0].append(alt)}}
   if(h&&hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)))d.children[0].append(element('small',tr('営業時間の出典は更新から3年超。来店前に要確認。','Hours source is over three years old; confirm before visiting.'),'hour-date'));
-  addSource(d.children[4],si,'喫煙情報の出典：','Smoking source: ');
-  if(si?.alt){const alt=externalLink(si.alt.url,'別の出典：'+si.alt.sourceName,'Additional source: '+(si.alt.sourceEn||si.alt.sourceName));if(alt){alt.className='hour-source';d.children[4].append(alt)}}
-  if(pi?.provider)d.children[5].append(element('small',tr('決済サービス：','Payment provider: ')+(lang==='en'?'AirPAY':pi.provider),'hour-date'));
-  if(pi?.providerNoteJa)d.children[5].append(element('small',tr(pi.providerNoteJa,pi.providerNoteEn||pi.providerNoteJa),'hour-date'));
-  addSource(d.children[5],pi,'決済情報の出典：','Payment source: ');
-  if(pi?.kind==='conflict')d.children[5].append(element('small',tr('情報相違・該当決済は要確認','Conflicting sources; check payment method'),'hour-date'));
-  for(const alt of pi?.alts||[]){const link=externalLink(alt.url,'別の決済出典：'+alt.sourceName,'Additional payment source: '+(alt.sourceEn||alt.sourceName));if(link){link.className='hour-source';d.children[5].append(link)}}
-  if(bi?.menuEstimate)d.children[6].append(element('small',lang==='en'?bi.detailEn:bi.detailJa,'hour-date'));
-  addSource(d.children[6],bi,'予算の出典：','Budget source: ');
-  for(const s of bi?.sources||[]){const el=externalLink(s.url,s.sourceName,s.sourceEn||s.sourceName);if(el){el.className='hour-source';d.children[6].append(el)}}
+  addSource(d.children[3],si,'喫煙情報の出典：','Smoking source: ');
+  if(si?.alt){const alt=externalLink(si.alt.url,'別の出典：'+si.alt.sourceName,'Additional source: '+(si.alt.sourceEn||si.alt.sourceName));if(alt){alt.className='hour-source';d.children[3].append(alt)}}
+  if(pi?.provider)d.children[4].append(element('small',tr('決済サービス：','Payment provider: ')+(lang==='en'?'AirPAY':pi.provider),'hour-date'));
+  if(pi?.providerNoteJa)d.children[4].append(element('small',tr(pi.providerNoteJa,pi.providerNoteEn||pi.providerNoteJa),'hour-date'));
+  addSource(d.children[4],pi,'決済情報の出典：','Payment source: ');
+  if(pi?.kind==='conflict')d.children[4].append(element('small',tr('情報相違・該当決済は要確認','Conflicting sources; check payment method'),'hour-date'));
+  for(const alt of pi?.alts||[]){const link=externalLink(alt.url,'別の決済出典：'+alt.sourceName,'Additional payment source: '+(alt.sourceEn||alt.sourceName));if(link){link.className='hour-source';d.children[4].append(link)}}
+  if(bi?.menuEstimate)d.children[5].append(element('small',lang==='en'?bi.detailEn:bi.detailJa,'hour-date'));
+  addSource(d.children[5],bi,'予算の出典：','Budget source: ');
+  for(const s of bi?.sources||[]){const el=externalLink(s.url,s.sourceName,s.sourceEn||s.sourceName);if(el){el.className='hour-source';d.children[5].append(el)}}
   box.append(d);
   if(x.senberoInfo){const s=x.senberoInfo;
     box.append(element('h2',tr('せんべろセット','Senbero deal')));
