@@ -278,12 +278,10 @@ function renderDetail(){
   document.title=x.name+tr('｜栄町市場ガイド',' | Sakaemachi Local Guide');
   const o=x.owner,h=x.hoursInfo,si=x.smokingInfo,pi=candidatePayment(x),bi=x.budgetInfo;
   const unknown=tr('未確認','Unconfirmed');
-  box.append(venueBanner(x),element('h1',x.name),element('p',venueIntro(x),'intro'));
+  box.append(venueBanner(x),element('h1',x.name));
   const badges=element('div','','badges');
   const st=openStateBadge(x);
   badges.append(element('span',st.text,'badge '+st.cls));
-  badges.append(element('span',label(areaLabels[x.area])||x.area,'badge'));
-  badges.append(element('span',x.genre,'badge'));
   if(bi)badges.append(element('span',tr('予算 ','Budget ')+budgetDisplayText(bi),'badge'));
   const smokeText=(lang==='en'?o?.smokingEn:o?.smokingJa)||(lang==='en'?si?.en:si?.ja);
   if(smokeText)badges.append(element('span',smokeText,'badge'));
@@ -294,7 +292,7 @@ function renderDetail(){
   const vals=[
     [tr('営業時間・定休日','Hours / closed days'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||unknown],
     [tr('場所','Area'),label(areaLabels[x.area])||x.area],
-    [tr('ジャンル','Genre'),x.genre+'（'+label(cats[x.category])+'）'],
+    [tr('ジャンル','Genre'),x.genre||label(cats[x.category])],
     [tr('住所','Address'),x.address||unknown],
     [tr('喫煙','Smoking'),smokeText||unknown],
     [tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):pi?[pi.methods?.map(v=>label(payments[v])).filter(Boolean).join(' · '),lang==='en'?pi.en:pi.ja].filter(Boolean).join(' / '):'')||cashDefault()],
