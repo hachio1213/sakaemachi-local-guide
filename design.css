@@ -1318,3 +1318,17 @@ body #cards .daytime-badges:empty,body #candidateCards .daytime-badges:empty{
   display:none;min-height:0;margin:0}
 body #cards .card:has(>.daytime-badges:empty) .details,
 body #candidateCards .card:has(>.daytime-badges:empty) .details{margin-top:8px}
+
+/* Rapport Building feature entrance on the top page (2026-12-17 user
+   request: 「スタートページに載せよう」). Same card style and
+   black/red/gold/grey palette as the other scene cards. While the
+   winter-party card shows there are 9 cards, so the Rapport card
+   spans the full row (4 cols desktop, 2 cols mobile) instead of
+   leaving a lone card and an empty half-row. After the winter card
+   hides (2027-02-01) there are 8, so it returns to a normal cell
+   and every row stays even. */
+header .visit-links .visit-link-wide{grid-column:span 4}
+@media(max-width:900px){
+  header .visit-links .visit-link-wide{grid-column:span 2}
+}
+header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:auto}
