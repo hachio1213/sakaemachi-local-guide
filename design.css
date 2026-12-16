@@ -1234,3 +1234,76 @@ body #cards .details>div,body #candidateCards .details>div{
 body #cards .details>div:last-child,
 body #candidateCards .details>div:last-child{
   border-bottom:1px solid rgba(255,255,255,.85)}
+
+/* Centre alignment restored (2026-12-17 user correction:
+   「なんで左寄りに戻ってるの？」「もちろん直して」
+   「上下左右の余白はしっかりして。見た目がだいぶ変わる」
+   「詰めるところは詰める」「不要な余白は作らない」).
+   PR #64's left-edge switch was a misreading: the complaint was
+   uneven margins, not centre alignment itself. Restore centred
+   name / tags / details / sources on one centre axis, keep the
+   fixed-height tag row (no vertical shift by tag presence) and
+   the white dividers, and make margins uniform on all sides
+   while tightening anything unnecessary: card padding 16px on
+   every side for every shop, 8px banner-to-name, 4px around the
+   24px tag row, 6px detail-row padding, no stray bottom margins. */
+body #cards .card,body #candidateCards .card,
+body.compact-initial #cards .card,body.compact-initial #candidateCards .card{
+  padding:16px;text-align:center}
+body #cards .venue-banner,body #candidateCards .venue-banner{margin:0 auto 8px}
+body #cards .card h3,body #candidateCards .card h3{
+  margin:0 auto;text-align:center;text-indent:.02em;text-wrap:balance}
+body #cards .daytime-badges,body #candidateCards .daytime-badges,
+body #cards .badges,body #candidateCards .badges,
+body #cards .venue-badges,body #candidateCards .venue-badges{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:6px;min-height:24px;margin:4px auto;text-align:center}
+body #cards .daytime-badge,body #candidateCards .daytime-badge{
+  font-size:12px;line-height:1.4;padding:2px 10px}
+body #cards .story-badge,body #candidateCards .story-badge{
+  margin:4px auto 0;justify-content:center;text-align:center}
+body #cards .venue-intro,body #candidateCards .venue-intro{
+  margin:0 auto 4px;text-align:center}
+body #cards .details,body #candidateCards .details,
+body.compact-initial #cards .details,body.compact-initial #candidateCards .details{
+  margin:0 auto;max-width:640px;text-align:center;
+  border-top:1px solid rgba(255,255,255,.85)}
+body #cards .details>div,body #candidateCards .details>div,
+body.compact-initial #cards .details>div,
+body.compact-initial #candidateCards .details>div{
+  padding:6px 8px;text-align:center;justify-items:center;
+  border-bottom:1px solid rgba(255,255,255,.38)}
+body #cards .details>div:last-child,
+body #candidateCards .details>div:last-child{
+  border-bottom:1px solid rgba(255,255,255,.85)}
+body #cards .details b,body #candidateCards .details b{
+  margin:0 auto 2px;text-align:center;text-indent:.08em}
+body #cards .details>div>span,body #candidateCards .details>div>span{
+  margin:0 auto;text-align:center;text-wrap:balance;line-height:1.5}
+body #cards .details .hour-source,body #candidateCards .details .hour-source,
+body #cards .details .hour-date,body #candidateCards .details .hour-date{
+  margin:2px auto 0;padding-inline:0;text-align:center}
+body #cards .venue-actions,body #candidateCards .venue-actions{
+  justify-content:center;margin:8px auto 0;text-align:center}
+body #cards .venue-proof,body #candidateCards .venue-proof{
+  margin:4px auto 0;padding-top:0;max-width:640px;text-align:center}
+body #cards .venue-proof>summary,body #candidateCards .venue-proof>summary{
+  justify-content:center;text-align:center;padding:0 32px}
+body #cards .venue-proof-groups,body #candidateCards .venue-proof-groups,
+body #cards .venue-proof-groups>div,body #candidateCards .venue-proof-groups>div{
+  margin:0 auto;text-align:center}
+body #cards .venue-proof .venue-proof-label,
+body #candidateCards .venue-proof .venue-proof-label{
+  margin:8px auto 4px;text-align:center;text-indent:.04em}
+body #cards .venue-proof .hour-source,body #candidateCards .venue-proof .hour-source,
+body #cards .venue-proof .hour-date,body #candidateCards .venue-proof .hour-date{
+  margin:2px auto;padding-inline:0;text-align:center}
+body #cards .source-links,body #candidateCards .source-links{
+  justify-content:center;margin:2px auto 4px;padding-inline:0;text-align:center}
+body #cards .venue-proof .note,body #candidateCards .venue-proof .note{
+  margin:8px auto 4px;text-align:center}
+@media(max-width:640px){
+  body #cards .card,body #candidateCards .card,
+  body.compact-initial #cards .card,body.compact-initial #candidateCards .card{
+    padding:16px}
+}
