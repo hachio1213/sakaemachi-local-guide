@@ -888,3 +888,19 @@ main.wrap{padding-top:12px}
   main.wrap{padding-top:8px}
   .panel.filters{margin-top:2px;padding:10px 14px 14px}
 }
+
+/* Source-area spacing + search top tightening, round 2 (2026-12-17
+   user request). Tighten whitespace around the source disclosure and
+   squeeze the stacked space above the search box further on mobile. */
+#cards .venue-actions,#candidateCards .venue-actions{margin:8px auto 2px}
+#cards .venue-proof,#candidateCards .venue-proof{margin:6px auto 0;padding-top:0}
+#cards .card,#candidateCards .card{padding-bottom:12px}
+main.wrap{padding-top:8px}
+.panel.filters{margin-top:2px;padding-top:8px}
+@media(max-width:640px){
+  #cards .card,#candidateCards .card{padding:16px 6px 10px}
+  #cards .venue-actions,#candidateCards .venue-actions{margin:7px auto 1px}
+  #cards .venue-proof,#candidateCards .venue-proof{margin:5px auto 0}
+  main.wrap{padding-top:4px}
+  .panel.filters{margin-top:0;padding:6px 14px 12px}
+}
