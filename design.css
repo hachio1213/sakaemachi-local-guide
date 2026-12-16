@@ -562,3 +562,29 @@ main .details>div{padding:7px 2px}
   #cards .details>div,#candidateCards .details>div{padding:6px 9px}
   main .card{padding:12px 13px}
 }
+
+
+/* Venue info cards: black background (2026-12-17 user request).
+   Bright text for contrast, mobile-first. */
+#cards .card,#candidateCards .card,main .card,.cards .card{
+  background:linear-gradient(180deg,#17120d,#0d0a07);color:#f5ead6;
+  border:1px solid rgba(201,151,63,.45);
+  box-shadow:0 14px 34px rgba(20,12,4,.35)}
+#cards .card:hover,#candidateCards .card:hover,.cards .card:hover{
+  border-color:rgba(240,212,154,.75)}
+#cards .card h3,#candidateCards .card h3,main .card h3,.cards .card h3{color:#fff6e3}
+#cards .venue-intro,#candidateCards .venue-intro,main .card .venue-intro{color:#d8c3a5}
+#cards .details>div,#candidateCards .details>div,main .card .details>div{
+  background:rgba(255,248,236,.07);border:1px solid rgba(240,212,154,.22);color:#f5ead6}
+#cards .details b,#candidateCards .details b,main .card .details b{color:#f0d49a}
+#cards .card a,#candidateCards .card a,main .card a{color:#ffd98f}
+#cards .venue-actions .venue-profile,#candidateCards .venue-actions .venue-profile{
+  background:rgba(255,248,236,.08);border:1.5px solid rgba(240,212,154,.55);color:#ffe9c4}
+#cards .venue-actions .venue-profile:hover,#candidateCards .venue-actions .venue-profile:hover{
+  background:rgba(255,248,236,.16)}
+#cards .venue-proof,#candidateCards .venue-proof{border-top:1px dashed rgba(240,212,154,.4)}
+body #cards .venue-proof>summary,body #candidateCards .venue-proof>summary{color:#e8c98f}
+body #cards .hour-source,body #candidateCards .hour-source,
+body #cards .source-links a,body #candidateCards .source-links a{color:#c9b18c}
+body #cards .hour-date,body #candidateCards .hour-date{color:#b39d7c}
+.unconfirmed .card{background:linear-gradient(180deg,#17120d,#0d0a07)}
