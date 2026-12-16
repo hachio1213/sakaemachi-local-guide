@@ -625,3 +625,101 @@ body #cards .venue-proof>summary,body #candidateCards .venue-proof>summary{color
 body #cards .hour-source,body #candidateCards .hour-source,
 body #cards .source-links a,body #candidateCards .source-links a{color:#cfa9b5}
 body #cards .hour-date,body #candidateCards .hour-date{color:#b08d99}
+
+/* ---------- Whole site: black-ish background, non-pink text (2026-12-17) ----------
+   User correction: text colours exclude pink. Warm cream / gold / white
+   on near-black, keeping refined night allure and mobile contrast. */
+:root{
+  --ink:#f5ead6;--deep:#0b0805;--bg:#100b07;--surface:#17110b;--line:rgba(240,212,154,.28);
+  --muted:#cdb894;--link:#ffd98f;--cream:#fff8ec;
+}
+html{background:#0b0805}
+body{
+  background:
+    radial-gradient(900px 420px at 85% -120px,rgba(201,151,63,.14),transparent 65%),
+    linear-gradient(180deg,#14100a 0%,#0d0906 420px,#0b0805 100%);
+  color:#f5ead6;
+}
+main{color:#f5ead6}
+main h1,main h2,main h3,main h4{color:#fff6e3}
+main p,main li,main td,main th{color:#f0e2c8}
+main a{color:#ffd98f}
+#find,#candidateTitle{
+  color:#fff6e3;background:linear-gradient(180deg,#1d150c,#120d08);
+  border:1px solid rgba(240,212,154,.35)}
+.panel{background:linear-gradient(180deg,#1a130c,#110c07);border:1px solid rgba(240,212,154,.30);color:#f5ead6}
+.filters label,.genre-label{color:#f0d49a}
+.filters .query-search #q,.filters select,input,select,textarea{
+  background:#0f0b07;color:#fff6e3;border-color:rgba(240,212,154,.45)}
+input::placeholder,textarea::placeholder{color:#b8a27c}
+.genre-chip{background:#17110b;color:#f5ead6;border-color:rgba(240,212,154,.45)}
+.genre-chip .chip-count{background:rgba(240,212,154,.18);color:#ffe9c4}
+.genre-more>summary{background:#17110b;color:#ffd98f;border-color:rgba(240,212,154,.45)}
+.open-only-label{background:#17110b;color:#f5ead6;border-color:rgba(240,212,154,.45)}
+.filter-reset{background:rgba(18,13,8,.96);border-color:rgba(240,212,154,.35)}
+#count,#candidateCount{color:#ffe9c4}
+#count:not(:empty){background:#1d150c;border-color:rgba(240,212,154,.4)}
+.empty{background:linear-gradient(180deg,#1d150c,#120d08);border-color:rgba(240,212,154,.5);color:#f5ead6}
+.links a,.map-link,.back-link{background:#17110b;border-color:rgba(240,212,154,.45);color:#ffd98f}
+#shop-guides li a{background:#17110b;border-color:rgba(240,212,154,.45);color:#ffd98f}
+#shop-guides li a:hover{background:#221910}
+.eyebrow{color:#e8c98f}
+.price{color:#ffd98f}
+.note{background:#17110b;border:1px solid rgba(240,212,154,.35);color:#f5ead6}
+.listing-notes>summary{background:#1d150c;border-color:rgba(240,212,154,.5);color:#ffe9c4}
+#photo input[type=file]{background:#0f0b07;border-color:rgba(240,212,154,.5);color:#f5ead6}
+#reviewDialog{background:#17110b;color:#f5ead6;border-color:rgba(240,212,154,.45)}
+body .hour-source,body .source-links a,body .venue-proof .hour-source{color:#c9b18c}
+body .hour-date,body #cards .hour-date,body #candidateCards .hour-date{color:#b39d7c}
+body .venue-proof>summary{color:#e8c98f}
+/* Cards: remove pink text/accents from previous layer, keep black x gold */
+#cards .card,#candidateCards .card,main .card,.cards .card{
+  background:
+    radial-gradient(420px 180px at 92% -40px,rgba(201,151,63,.18),transparent 65%),
+    linear-gradient(165deg,#1b140d 0%,#120d08 55%,#0b0805 100%);
+  border:1px solid rgba(240,212,154,.32);color:#f5ead6;
+  box-shadow:0 16px 38px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,210,.10)}
+#cards .card::before,#candidateCards .card::before{
+  background:linear-gradient(90deg,transparent,rgba(240,212,154,.8),rgba(201,151,63,.7),transparent)}
+#cards .card:hover,#candidateCards .card:hover,.cards .card:hover{
+  border-color:rgba(240,212,154,.6);
+  box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 24px rgba(201,151,63,.14)}
+#cards .card h3,#candidateCards .card h3,main .card h3,.cards .card h3{
+  color:#fff6e3;text-shadow:0 1px 10px rgba(201,151,63,.25)}
+#cards .venue-intro,#candidateCards .venue-intro,main .card .venue-intro{color:#d8c3a5}
+#cards .details>div,#candidateCards .details>div,main .card .details>div{
+  background:rgba(255,248,236,.06);border:1px solid rgba(240,212,154,.22);color:#f5ead6}
+#cards .details b,#candidateCards .details b,main .card .details b{color:#f0d49a}
+#cards .card a,#candidateCards .card a,main .card a{color:#ffd98f}
+#cards .venue-actions .venue-profile,#candidateCards .venue-actions .venue-profile,
+#cards .venue-actions .review-btn,#candidateCards .venue-actions .review-btn{
+  background:rgba(255,248,236,.07);border:1.5px solid rgba(240,212,154,.5);color:#ffe9c4}
+#cards .venue-actions .venue-profile:hover,#candidateCards .venue-actions .venue-profile:hover,
+#cards .venue-actions .review-btn:hover,#candidateCards .venue-actions .review-btn:hover{
+  background:rgba(255,248,236,.15)}
+#cards .daytime-badge,#candidateCards .daytime-badge{
+  background:linear-gradient(135deg,#fbe3ae,#f3cf8f);border-color:#dfae5e;color:#6b4210}
+body #cards .venue-proof>summary,body #candidateCards .venue-proof>summary{color:#e8c98f}
+body #cards .hour-source,body #candidateCards .hour-source,
+body #cards .source-links a,body #candidateCards .source-links a{color:#c9b18c}
+body #cards .hour-date,body #candidateCards .hour-date{color:#b39d7c}
+
+/* Backmost background black; venue info separated by dividers, not boxed
+   cards (2026-12-17 user request). */
+html,body{background:#000}
+body{background-image:none}
+#cards .card,#candidateCards .card,.cards .card{
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  border-bottom:1px solid rgba(240,212,154,.35);overflow:visible}
+#cards .card::before,#candidateCards .card::before{content:none;background:none}
+#cards .card:hover,#candidateCards .card:hover,.cards .card:hover{
+  border-color:rgba(240,212,154,.35);box-shadow:none;transform:none}
+#cards .details>div,#candidateCards .details>div{
+  background:transparent;border:0;border-radius:0;
+  border-bottom:1px solid rgba(240,212,154,.16)}
+main .card{background:transparent;border:0;box-shadow:none;
+  border-bottom:1px solid rgba(240,212,154,.35);border-radius:0}
+main .card .details>div{background:transparent;border:0;
+  border-bottom:1px solid rgba(240,212,154,.16);border-radius:0}
+.panel{background:transparent;border:0;border-top:1px solid rgba(240,212,154,.3);
+  border-bottom:1px solid rgba(240,212,154,.3);border-radius:0;box-shadow:none}
