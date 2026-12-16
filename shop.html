@@ -93,12 +93,13 @@ const payments={cash:['現金','Cash'],card:['カード','Card'],qr:['QR決済',
 const cats={izakaya:['居酒屋','Izakaya'],restaurant:['飲食店','Restaurant'],bar:['バー','Bar']};
 const label=x=>x?x[lang==='ja'?0:1]:tr('未確認','Unconfirmed');
 const areaLabels={'場内':['場内（市場の中）','Inside the market'],'場外':['場外（入口まわり）','Just outside the market'],'周辺':['周辺の通り','Nearby streets']};
-function element(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function cleanDisplay(s){if(typeof s!=='string')return s;return s.replace(/／/g,'、').replace(/ \/ /g,' · ').replace(/（([^）]*)）/g,'・$1').replace(/\(([^)]*)\)/g,', $1').replace(/。・/g,'。').replace(/・・+/g,'・').replace(/、、+/g,'、').replace(/^・/,'').replace(/・$/,'')}
+function element(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=cleanDisplay(text);if(cls)e.className=cls;return e}
 function externalLink(url,ja,en){if(!url||!url.startsWith('https://'))return null;const a=element('a',tr(ja,en));a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 
 const mapRows=new Map();
 function candidatePayment(x){if(x.paymentFallback)return {methods:['cash'],ja:'現金のみ（暫定・店舗確認前）',en:'Cash only (provisional; not verified with the venue)',kind:'tentative',sourceName:'ガイドの暫定設定',sourceEn:'Provisional guide setting'};const o=x.owner,pi=x.paymentInfo;if(pi?.kind==='provided'||pi?.kind==='official'||pi?.supplementOwner||!(o?.payJa||o?.payEn||o?.payment?.length))return pi;return {methods:o.payment||[],ja:o.payJa,en:o.payEn,url:o.url,sourceName:o.sourceKind==='Instagram'?'店舗公式Instagram':'店舗発信情報',sourceEn:o.sourceKind==='Instagram'?'Official venue Instagram':'Owner-published information',checked:o.checked,kind:'owner'}}
-function paymentDisplayText(pi){if(!pi)return '';const detail=(lang==='en'?pi.en:pi.ja)||'';const labels=(pi.methods||[]).map(v=>label(payments[v])).filter(Boolean);if(!detail)return labels.join(' · ');const norm=s=>String(s).toLowerCase().replace(/[\s・·/／]/g,'');const d=norm(detail);if(labels.length&&labels.every(l=>d.includes(norm(l))))return detail;return [labels.join(' · '),detail].filter(Boolean).join(' / ')}
+function paymentDisplayText(pi){if(!pi)return '';const detail=(lang==='en'?pi.en:pi.ja)||'';const labels=(pi.methods||[]).map(v=>label(payments[v])).filter(Boolean);if(!detail)return labels.join(' · ');const norm=s=>String(s).toLowerCase().replace(/[\s・·/／]/g,'');const d=norm(detail);if(labels.length&&labels.every(l=>d.includes(norm(l))))return detail;return [labels.join(' · '),detail].filter(Boolean).join(' · ')}
 function cashDefault(){return tr('決済方法は未確認（現金も要確認）','Payment methods unconfirmed (including cash)')}
 function budgetDisplayText(bi){const v=(lang==='en'?bi.en:bi.ja)||'';if(!bi.menuEstimate||bi.menuEstimate.method==='fixedSet')return v;return v.replace(/^(約|Approx\.\s*¥)([\d,]+)(?=円|\s|$)/i,(_,p,n)=>p+(Math.floor(Number(n.replace(/,/g,''))/10)*10).toLocaleString('en-US'));}
 function hoursSourceOlderThanThreeYears(value, now = new Date()){
@@ -216,7 +217,7 @@ function setVenueHoursLine(line,now){
   value=time?tr(day+time+'〜営業','Opens '+day+time):tr('現在営業終了','Currently closed');
   showRegular=true;
  }
- line.textContent=value;
+ line.textContent=cleanDisplay(value);
  line.dataset.hoursState=state?.kind||'';
  const note=line.nextElementSibling;
  if(note){note.hidden=!showRegular;note.style.display=showRegular?'':'none';}
@@ -258,7 +259,7 @@ function addSource(box,info,jaPrefix,enPrefix){
   if(info.kind)box.append(element('small',sourceTypeLabel(info.kind),'hour-date'));
   if(info.url){const link=externalLink(info.url,jaPrefix+(info.sourceName||''),enPrefix+(info.sourceEn||info.sourceName||''));if(link){link.className='hour-source';box.append(link)}}
   else if(info.sourceName)box.append(element('small',tr(jaPrefix,enPrefix)+(lang==='en'?(info.sourceEn||info.sourceName):info.sourceName),'hour-date'));
-  if(info.checked)box.append(element('small',(info.kind==='provided'?tr('情報提供日：','Reported: '):tr('閲覧日：','Reviewed: '))+info.checked+(info.sourceUpdated?tr('／元情報更新：',' / Source updated: ')+info.sourceUpdated:''),'hour-date'));
+  if(info.checked)box.append(element('small',(info.kind==='provided'?tr('情報提供日：','Reported: '):tr('閲覧日：','Reviewed: '))+info.checked+(info.sourceUpdated?tr('・元情報更新：',' · Source updated: ')+info.sourceUpdated:''),'hour-date'));
 }
 function renderDetail(){
   document.documentElement.lang=lang;
@@ -304,7 +305,7 @@ function renderDetail(){
     [tr('住所','Address'),x.address||unknown],
     [tr('喫煙','Smoking'),smokeText||unknown],
     [tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):paymentDisplayText(pi))||cashDefault()],
-    [tr('平均予算（1人）','Typical budget (per person)'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):['izakaya','bar'].includes(x.category)?tr('（従来の参考予算・メニュー試算未確認）',' (previous reference; menu estimate unconfirmed)'):tr(bi.review?'（口コミ目安）':'（掲載目安）',bi.review?' (review estimate)':' (listed estimate)')))):unknown]
+    [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):['izakaya','bar'].includes(x.category)?tr('（従来の参考予算・メニュー試算未確認）',' (previous reference; menu estimate unconfirmed)'):tr(bi.review?'（口コミ目安）':'（掲載目安）',bi.review?' (review estimate)':' (listed estimate)')))):unknown]
   ];
   for(const[title,value]of vals){const b=element('div');b.append(element('b',title),element('span',value));d.append(b)}
   if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.firstElementChild,h.ja,vals[0][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
