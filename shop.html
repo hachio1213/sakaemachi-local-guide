@@ -232,7 +232,7 @@ function addVenueHoursLine(box,ja,regular,older=false){
 const shopPhotos=new Map();
 function venueBanner(x){const banner=element('div','','venue-banner venue-banner-'+(cats[x.category]?x.category:'izakaya'));const photoId=x.reviewKey?shopPhotos.get(x.reviewKey):null;if(photoId){banner.classList.add('venue-banner-photo');const img=document.createElement('img');img.src='/api/photos?id='+encodeURIComponent(photoId);img.alt=tr(x.name+'の店外写真（店舗提供）','Storefront photo of '+x.name+' (provided by the venue)');img.decoding='async';banner.append(img,element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('店舗提供写真','Photo by venue'),'venue-banner-tag'));return banner}banner.setAttribute('aria-hidden','true');banner.append(element('span',x.genre||label(cats[x.category]),'venue-banner-genre'));return banner}
 fetch('/api/photos').then(r=>r.json()).then(j=>{if(j&&j.ok&&Array.isArray(j.photos)&&j.photos.length){for(const p of j.photos)shopPhotos.set(p.venueKey,p.id);renderDetail()}}).catch(()=>{});
-function venueIntro(x){return lang==='en'?(areaLabels[x.area]?.[1]||x.area||''):(x.area||'')}
+function venueIntro(x){return ''}
 
 function openStateBadge(x){
   const h=x.hoursInfo;
@@ -301,7 +301,6 @@ function renderDetail(){
   const d=element('div','','details');
   const vals=[
     [tr('営業時間・定休日','Hours / closed days'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||unknown],
-    [tr('場所','Area'),label(areaLabels[x.area])||x.area],
     [tr('住所','Address'),x.address||unknown],
     [tr('喫煙','Smoking'),smokeText||unknown],
     [tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):paymentDisplayText(pi))||cashDefault()],
