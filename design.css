@@ -379,3 +379,72 @@ footer p{margin-block:8px}
 @media(max-width:640px){
   html[lang="en"] .visit-link span,html[lang="en"] .visit-link small{white-space:normal}
 }
+
+/* ---------- Mobile polish 4: root-cause fixes (375px real-screen) ---------- */
+/* Sticky header: near-opaque so text underneath never shows through */
+.top{background:rgba(23,16,8,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* Scene cards: gradient fills the whole card (no black band / cut edge),
+   text centred. Explicit background-color+image per card so no layer
+   can leave part of the card unpainted. */
+.visit-link{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;background-repeat:no-repeat;background-size:cover}
+.visit-link::before{inset:0;background:
+  radial-gradient(90px 56px at 88% 12%,rgba(255,236,200,.20),transparent 70%),
+  linear-gradient(180deg,rgba(255,255,255,.06),rgba(10,5,2,.16))}
+.visit-link span,.visit-link small{width:100%;text-align:center}
+.visit-link:nth-child(1){background-color:#c97a26;background-image:linear-gradient(135deg,#a85a18,#e09a3c)}
+.visit-link:nth-child(2){background-color:#382c5e;background-image:linear-gradient(135deg,#23204d,#5b4390)}
+.visit-link:nth-child(3){background-color:#6e3358;background-image:linear-gradient(135deg,#5d2a4e,#9c4a6e)}
+.visit-link:nth-child(4){background-color:#a03a24;background-image:linear-gradient(135deg,#8c2b1e,#c95a34)}
+.visit-link:nth-child(5){background-color:#276344;background-image:linear-gradient(135deg,#1f4d3a,#37996a)}
+.visit-link:nth-child(6){background-color:#5e4826;background-image:linear-gradient(135deg,#4a3a22,#8f6d36)}
+.visit-link:nth-child(7){background-color:#843c28;background-image:linear-gradient(135deg,#6e2a20,#b8623a)}
+.visit-link:nth-child(8){background-color:#932e38;background-image:linear-gradient(135deg,#7a1f2b,#c24848)}
+/* Venue banner: gradient fills the whole banner, genre large and centred,
+   lantern glow fades out before the edge (no cut semicircle). */
+.venue-banner:not(.venue-banner-photo){
+  justify-content:center;align-items:center;text-align:center;
+  min-height:76px;padding:14px 18px;background-repeat:no-repeat;background-size:cover}
+.venue-banner:not(.venue-banner-photo) .venue-banner-genre{
+  font-size:22px;line-height:1.35;letter-spacing:.06em;max-width:94%;
+  margin-inline:auto;text-align:center;text-wrap:balance}
+.venue-banner-izakaya{background-color:#8a3a20;background-image:linear-gradient(120deg,#6e2413,#b8542a 62%,#d98a42)}
+.venue-banner-restaurant{background-color:#33573a;background-image:linear-gradient(120deg,#1e4030,#527a3e 62%,#8aa653)}
+.venue-banner-bar{background-color:#352c58;background-image:linear-gradient(120deg,#1c1a3e,#56386e 62%,#7d4870)}
+.venue-banner::before{background:
+  radial-gradient(52px 52px at 86% 50%,rgba(255,220,150,.42),transparent 72%),
+  radial-gradient(34px 34px at 14% 50%,rgba(255,200,130,.30),transparent 72%)}
+.venue-banner::after{background:
+  radial-gradient(64px 40px at 50% 118%,rgba(255,190,110,.34),transparent 72%)}
+.venue-banner-photo{justify-content:flex-start;text-align:left}
+.venue-banner-photo .venue-banner-genre{margin-inline:0;text-align:left}
+/* Detail rows: label and value share a baseline on wide screens */
+.details>div{align-items:baseline}
+@media(max-width:640px){
+  /* Scene cards keep centred text at phone width */
+  .visit-link{min-height:82px;padding:12px 10px;text-align:center}
+  .visit-link span{font-size:16px;white-space:normal}
+  .visit-link small{white-space:normal}
+  .visit-link:nth-child(7),.visit-link:last-child{min-height:74px}
+  /* Banner: compact but filled, no empty right/bottom area */
+  .venue-banner:not(.venue-banner-photo){min-height:68px;padding:12px 14px;margin-bottom:10px}
+  .venue-banner:not(.venue-banner-photo) .venue-banner-genre{font-size:20px;max-width:96%}
+  /* Detail rows stacked: label on its own line, value gets full width.
+     This is the root fix for cramped wrapping (labels splitting,
+     orphaned brackets, split addresses / e-money). */
+  #cards .details>div,#candidateCards .details>div,.details>div{
+    grid-template-columns:minmax(0,1fr);row-gap:2px;align-items:start}
+  #cards .details>div>:nth-child(n+3),#candidateCards .details>div>:nth-child(n+3),
+  .details>div>:nth-child(n+3){grid-column:1}
+  #cards .details b,#candidateCards .details b,.details b{
+    font-size:11.5px;line-height:1.4;white-space:nowrap;word-break:keep-all}
+  #cards .details>div>span,#candidateCards .details>div>span,.details>div>span{
+    font-size:15px;line-height:1.55;min-width:0;
+    word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;text-wrap:pretty}
+  /* Back-to-top: smaller so it covers less of the values */
+  #backToTop{min-height:44px;padding:8px 14px;font-size:13px;right:10px;bottom:10px;opacity:.94}
+  /* Detail card: trim the empty space above the banner/heading */
+  main .card{padding-top:14px}
+}
+/* Detail sticky bar: reserve space so it never covers body text */
+body:has(>.sticky-bar){padding-bottom:calc(100px + env(safe-area-inset-bottom))}
