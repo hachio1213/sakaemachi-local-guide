@@ -790,3 +790,71 @@ main .card .details>div{border-bottom:1px solid rgba(255,255,255,.38)}
   #cards .card,#candidateCards .card{padding-inline:6px}
   #cards .card h3,#candidateCards .card h3{font-size:27px}
 }
+
+/* Venue list balance pass (2026-12-17 user request): tags centred,
+   source alignment fixed, whole card on one centre axis.
+   Root cause of the source offset: detail rows were a two-column grid
+   (label column + value column), so centred values/sources sat right of
+   the card centre while the shop name sat on it. Stack label over value
+   in a single centred column so name, tags, details and sources all
+   share exactly the same axis. */
+#cards .card,#candidateCards .card{
+  padding:22px 10px 18px;text-align:center}
+#cards .venue-banner,#candidateCards .venue-banner{margin:0 auto 4px}
+#cards .card h3,#candidateCards .card h3{margin:8px auto 8px}
+#cards .daytime-badges,#candidateCards .daytime-badges,
+#cards .badges,#candidateCards .badges,
+#cards .venue-badges,#candidateCards .venue-badges{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:6px;margin:4px auto 8px;text-align:center}
+#cards .story-badge,#candidateCards .story-badge{
+  display:flex;width:fit-content;max-width:100%;margin:2px auto 8px;
+  justify-content:center;text-align:center}
+#cards .venue-intro,#candidateCards .venue-intro{
+  margin:0 auto 10px;line-height:1.65;text-align:center}
+#cards .details,#candidateCards .details{
+  display:block;margin:6px auto 4px;max-width:640px;text-align:center}
+#cards .details>div,#candidateCards .details>div{
+  display:block;text-align:center;padding:10px 6px 9px;
+  border-bottom:1px solid rgba(255,255,255,.38)}
+#cards .details>div:last-child,#candidateCards .details>div:last-child{
+  border-bottom:0}
+#cards .details b,#candidateCards .details b{
+  display:block;margin:0 auto 3px;font-size:12px;letter-spacing:.08em;
+  line-height:1.4;text-align:center}
+#cards .details>div>span,#candidateCards .details>div>span{
+  display:block;margin:0 auto;font-size:15px;line-height:1.65;
+  text-align:center;text-wrap:balance}
+#cards .details .hour-date,#candidateCards .details .hour-date,
+#cards .details .hour-source,#candidateCards .details .hour-source{
+  display:block;width:auto;max-width:100%;margin:3px auto 0;
+  text-align:center;line-height:1.55}
+#cards .venue-actions,#candidateCards .venue-actions{
+  justify-content:center;gap:8px;margin:12px auto 4px;text-align:center}
+#cards .venue-proof,#candidateCards .venue-proof{
+  margin:10px auto 0;padding-top:2px;max-width:640px;text-align:center}
+#cards .venue-proof>summary,#candidateCards .venue-proof>summary{
+  justify-content:center;text-align:center;padding:0 4px}
+#cards .venue-proof-groups,#candidateCards .venue-proof-groups,
+#cards .venue-proof-groups>div,#candidateCards .venue-proof-groups>div{
+  text-align:center;margin:0 auto}
+#cards .venue-proof .venue-proof-label,
+#candidateCards .venue-proof .venue-proof-label{
+  display:block;margin:12px auto 4px;text-align:center}
+#cards .venue-proof .hour-source,#candidateCards .venue-proof .hour-source,
+#cards .venue-proof .hour-date,#candidateCards .venue-proof .hour-date{
+  display:block;width:auto;max-width:100%;margin:2px auto;
+  padding-inline:4px;text-align:center;line-height:1.55}
+#cards .source-links,#candidateCards .source-links{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  column-gap:20px;row-gap:2px;margin:2px auto 6px;padding-inline:4px;
+  text-align:center}
+#cards .venue-proof .note,#candidateCards .venue-proof .note{
+  margin:10px auto 4px;text-align:center;line-height:1.6}
+@media(max-width:640px){
+  #cards .card,#candidateCards .card{padding:18px 6px 15px}
+  #cards .card h3,#candidateCards .card h3{margin:6px auto 7px}
+  #cards .details>div,#candidateCards .details>div{padding:9px 4px 8px}
+  #cards .details>div>span,#candidateCards .details>div>span{font-size:14.5px}
+  #cards .daytime-badges,#candidateCards .daytime-badges{margin:3px auto 7px}
+}
