@@ -858,3 +858,33 @@ main .card .details>div{border-bottom:1px solid rgba(255,255,255,.38)}
   #cards .details>div>span,#candidateCards .details>div>span{font-size:14.5px}
   #cards .daytime-badges,#candidateCards .daytime-badges{margin:3px auto 7px}
 }
+
+/* Source line exact-centre fix + search top spacing (2026-12-17 user
+   report: 「情報の出典・確認日が微妙にズレてる」「検索窓の上の余白」).
+   Root cause 1: the disclosure summary is a centred flex row whose
+   ::after "＋" (plus the 10px gap) is part of the centred group, so the
+   label itself sat ~10px left of the card centre axis. Take the marker
+   out of flow (absolute, right) and give the summary symmetric inline
+   padding so the label centres on exactly the same axis as the shop
+   name, details and sources.
+   Root cause 2: letter-spacing adds trailing space after the last
+   character, shifting centred labels half a step left; compensate with
+   an equal text-indent.
+   Search spacing: main top padding (17px) + filter panel margin-top
+   (18px) + panel padding-top (18px) stacked to ~53px above the search
+   box on mobile. Tighten all three. */
+#cards .venue-proof>summary,#candidateCards .venue-proof>summary{
+  position:relative;justify-content:center;text-align:center;
+  padding-inline:32px}
+#cards .venue-proof>summary::after,#candidateCards .venue-proof>summary::after{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+#cards .details b,#candidateCards .details b{text-indent:.08em}
+#cards .card h3,#candidateCards .card h3{text-indent:.02em}
+#cards .venue-proof .venue-proof-label,
+#candidateCards .venue-proof .venue-proof-label{letter-spacing:.04em;text-indent:.04em}
+main.wrap{padding-top:12px}
+.panel.filters{margin-top:4px;padding-top:12px}
+@media(max-width:640px){
+  main.wrap{padding-top:8px}
+  .panel.filters{margin-top:2px;padding:10px 14px 14px}
+}
