@@ -215,26 +215,31 @@ function venueHoursState(week,now=new Date()){
  }
  return {kind:'closed'};
 }
+function formatHoursTime(minutes,nextDay){
+ const h=Math.floor(minutes/60)%24,m=String(minutes%60).padStart(2,'0');
+ return (nextDay?tr('翌',''):'')+h+':'+m+(nextDay&&lang==='en'?' next day':'');
+}
+function formatHoursSlot(slot){
+ return formatHoursTime(slot[0],false)+tr('〜','–')+formatHoursTime(slot[1],slot[1]>=1440);
+}
 function setVenueHoursLine(line,now){
- const info=line.venueHours, state=venueHoursState(info.week,now);
- const langEn=lang==='en',regular=info.regular;
- let value=regular,showRegular=false;
- if(state?.kind==='day-off'){value=tr('定休日','Regular day off');showRegular=true;}
- if(state?.kind==='closed'){
-  const time=state.start===undefined?'':String(Math.floor(state.start/60)).padStart(2,'0')+':'+String(state.start%60).padStart(2,'0');
-  const day=!state.ahead?tr('本日','today '):state.ahead===1?tr('明日','tomorrow '):langEn?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][state.day]+' ':WEEKDAYS[state.day]+'曜';
-  value=time?tr(day+time+'〜営業','Opens '+day+time):tr('現在営業終了','Currently closed');
-  showRegular=true;
+ const info=line.venueHours,week=info.week;
+ let value=info.regular+tr('・本日の営業は要確認',' · Check today\'s hours');
+ if(week){
+  const local=new Date(now.getTime()+9*3600000),day=local.getUTCDay();
+  const minute=local.getUTCHours()*60+local.getUTCMinutes();
+  const today=week[day],yesterday=week[(day+6)%7];
+  const activeYesterday=yesterday?.filter(([a,b])=>b>1440&&minute+1440>=a&&minute+1440<b);
+  if(activeYesterday?.length)value=activeYesterday.map(formatHoursSlot).join(tr('、',', '));
+  else if(today===null){/* keep source text with check-today note */}
+  else if(!today.length)value=tr('本日は定休日','Closed today (regular day off)');
+  else value=today.map(formatHoursSlot).join(tr('、',', '));
  }
  line.textContent=cleanDisplay(value);
- line.dataset.hoursState=state?.kind||'';
- const note=line.nextElementSibling;
- if(note){note.hidden=!showRegular;note.style.display=showRegular?'':'none';}
+ line.dataset.hoursState=venueHoursState(week,now)?.kind||'';
 }
 function addVenueHoursLine(box,ja,regular,older=false){
  const line=box.querySelector('span');
- const note=element('small',tr('通常の営業時間：','Regular hours: ')+regular,'hour-date regular-hours-note');
- line.after(note);
  line.classList.add('venue-hours-line');
  line.venueHours={week:venueHoursSchedule(ja,older),regular};
  setVenueHoursLine(line,new Date());
@@ -251,9 +256,9 @@ function openStateBadge(x){
   const week=venueHoursSchedule(h.ja,older);
   const st=venueHoursState(week,new Date());
   if(!st)return{cls:'unknown',text:tr('営業状況：要確認','Hours: check before visiting')};
-  if(st.kind==='open')return{cls:'open',text:tr('通常営業時間では営業中','Open now (regular hours)')};
+  if(st.kind==='open')return{cls:'open',text:tr('営業中','Open now')};
   if(st.kind==='day-off')return{cls:'closed',text:tr('本日は定休日','Closed today (regular day off)')};
-  return{cls:'closed',text:tr('通常営業時間では営業時間外','Outside regular hours')};
+  return{cls:'closed',text:tr('営業時間外','Closed now')};
 }
 function sourceTypeLabel(kind){
   return kind==='provided'?tr('提供情報','Information supplied to the guide')
@@ -310,7 +315,7 @@ function renderDetail(){
   box.append(element('p',checkNote+(o?tr('（店舗発信情報の閲覧日：',' (owner information reviewed: ')+o.checked+'）':''),'check-note'));
   const d=element('div','','details');
   const vals=[
-    [tr('営業時間・定休日','Hours / closed days'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||unknown],
+    [tr('本日の営業時間','Today\'s hours'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||unknown],
     [tr('住所','Address'),x.address||unknown],
     [tr('喫煙','Smoking'),smokeText||unknown],
     [tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):paymentDisplayText(pi))||cashDefault()],
