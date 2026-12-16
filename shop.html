@@ -30,6 +30,7 @@ main{padding:10px 0 30px}
 .venue-banner-izakaya{background:linear-gradient(120deg,#6e2a20,#a8542f)}
 .venue-banner-restaurant{background:linear-gradient(120deg,#33523a,#6d7f3a)}
 .venue-banner-bar{background:linear-gradient(120deg,#2c2a4a,#5c3a5e)}
+.review-rating{display:inline-block;margin-left:.45em;font-size:.55em;font-weight:700;color:#f2c14e;white-space:nowrap;vertical-align:middle}.review-rating small{color:inherit;opacity:.85;font-weight:600}
 h1{font-size:clamp(24px,6vw,34px);line-height:1.25;margin:4px 0 6px;font-weight:850}
 .intro{color:var(--muted);margin:0 0 10px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -303,7 +304,7 @@ function renderDetail(){
   const sc=document.createElement('script');sc.type='application/ld+json';sc.textContent=JSON.stringify(ld);document.head.append(sc);}catch(e){}
   const o=x.owner,h=x.hoursInfo,si=x.smokingInfo,pi=candidatePayment(x),bi=x.budgetInfo;
   const unknown=tr('未確認','Unconfirmed');
-  box.append(venueBanner(x),element('h1',x.name));
+  const heading=element('h1',x.name);box.append(venueBanner(x),heading);fetch('/api/reviews?venue='+encodeURIComponent(x.reviewKey||''),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.ok&&j.count>0&&Number.isFinite(j.average)){const avg=Math.round(j.average*10)/10;const span=element('span','','review-rating');span.setAttribute('aria-label',tr('レビュー平均 '+avg.toFixed(1)+'（'+j.count+'件）','Average review '+avg.toFixed(1)+' ('+j.count+')'));span.append(document.createTextNode('★'.repeat(Math.max(1,Math.min(5,Math.round(avg))))+' '+avg.toFixed(1)+' '),element('small','('+j.count+')'));heading.append(span)}}).catch(()=>{});
   const badges=element('div','','badges');
   const st=openStateBadge(x);
   badges.append(element('span',st.text,'badge '+st.cls));
