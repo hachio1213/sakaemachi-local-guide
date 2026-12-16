@@ -19,7 +19,9 @@ async function venueFor(db,key){
  return found?{key:found[0],name:found[1]}:{key,name:row.name};
 }
 export async function onRequestGet({request,env}){
- try{const db=env.DB;await init(db);const venue=await venueFor(db,new URL(request.url).searchParams.get('venue'));
+ try{const db=env.DB;await init(db);const params=new URL(request.url).searchParams;
+ if(params.get('summary')==='all'){const rows=await db.prepare("SELECT venue_key AS venueKey,COUNT(*) AS count,AVG(rating) AS average FROM venue_reviews WHERE status='approved' GROUP BY venue_key").all();const summaries={};for(const r of rows.results){const count=Number(r.count||0);if(count>0&&r.average!==null)summaries[r.venueKey]={count,average:Number(r.average)}}return json({ok:true,summaries})}
+ const venue=await venueFor(db,params.get('venue'));
  if(!venue)return json({error:'unknown_venue'},400);
  const result=await db.prepare("SELECT rating,body,created_at FROM venue_reviews WHERE venue_key=? AND status='approved' ORDER BY created_at DESC LIMIT 30").bind(venue.key).all();
  const summary=await db.prepare("SELECT COUNT(*) AS count,AVG(rating) AS average FROM venue_reviews WHERE venue_key=? AND status='approved'").bind(venue.key).first();
