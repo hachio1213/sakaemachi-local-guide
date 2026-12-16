@@ -236,3 +236,10 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* Owner-submitted storefront photos */
+.venue-banner-photo{min-height:150px}
+.venue-banner-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.venue-banner-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,12,8,.72))}
+.venue-banner-photo .venue-banner-genre,.venue-banner-photo .venue-banner-tag{position:relative;z-index:1}
+#photo input[type=file]{min-height:44px;padding:10px 0}

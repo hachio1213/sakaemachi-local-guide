@@ -227,7 +227,9 @@ function addVenueHoursLine(box,ja,regular,older=false){
  line.venueHours={week:venueHoursSchedule(ja,older),regular};
  setVenueHoursLine(line,new Date());
 }
-function venueBanner(x){const banner=element('div','','venue-banner venue-banner-'+(cats[x.category]?x.category:'izakaya'));banner.setAttribute('aria-hidden','true');banner.append(element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('イメージ','Illustrative image'),'venue-banner-tag'));return banner}
+const shopPhotos=new Map();
+function venueBanner(x){const banner=element('div','','venue-banner venue-banner-'+(cats[x.category]?x.category:'izakaya'));const photoId=x.reviewKey?shopPhotos.get(x.reviewKey):null;if(photoId){banner.classList.add('venue-banner-photo');const img=document.createElement('img');img.src='/api/photos?id='+encodeURIComponent(photoId);img.alt=tr(x.name+'の店外写真（店舗提供）','Storefront photo of '+x.name+' (provided by the venue)');img.decoding='async';banner.append(img,element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('店舗提供写真','Photo by venue'),'venue-banner-tag'));return banner}banner.setAttribute('aria-hidden','true');banner.append(element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('イメージ','Illustrative image'),'venue-banner-tag'));return banner}
+fetch('/api/photos').then(r=>r.json()).then(j=>{if(j&&j.ok&&Array.isArray(j.photos)&&j.photos.length){for(const p of j.photos)shopPhotos.set(p.venueKey,p.id);renderDetail()}}).catch(()=>{});
 function venueIntro(x){if(lang==='en'){const area=areaLabels[x.area]?.[1];return [label(cats[x.category]),area].filter(Boolean).join(' · ')}return [x.area,x.genre].filter(Boolean).join('の')}
 
 function openStateBadge(x){
