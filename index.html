@@ -643,8 +643,8 @@ function setVenueHoursLine(line,now){
  if(state?.kind==='day-off'){value=tr('定休日','Regular day off');showRegular=true;}
  if(state?.kind==='closed'){
   const time=state.start===undefined?'':String(Math.floor(state.start/60)).padStart(2,'0')+':'+String(state.start%60).padStart(2,'0');
-  const day=!state.ahead?'':state.ahead===1?tr('明日 ','Tomorrow '):langEn?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][state.day]+' ':WEEKDAYS[state.day]+'曜 ';
-  value=time?tr('現在営業終了 '+day+time+'〜','Currently closed · '+day+time):tr('現在営業終了','Currently closed');
+  const day=!state.ahead?tr('本日','today '):state.ahead===1?tr('明日','tomorrow '):langEn?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][state.day]+' ':WEEKDAYS[state.day]+'曜';
+  value=time?tr(day+time+'〜営業','Opens '+day+time):tr('現在営業終了','Currently closed');
   showRegular=true;
  }
  line.textContent=value;
