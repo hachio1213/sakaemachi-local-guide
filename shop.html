@@ -77,6 +77,7 @@ footer a{color:var(--accent)}
 <strong>SAKAEMACHI LOCAL GUIDE</strong>
 <p data-ja="当サイトは独立した非公式ガイドであり、各店舗・栄町市場とは関係ありません。掲載情報は変わることがあります。来店前に店舗へご確認ください。" data-en="This is an independent, unofficial guide, not affiliated with any venue or Sakaemachi Market. Details may change; confirm with the venue before visiting.">当サイトは独立した非公式ガイドであり、各店舗・栄町市場とは関係ありません。掲載情報は変わることがあります。来店前に店舗へご確認ください。</p>
 <p data-ja="20歳未満の飲酒は法律で禁止されています。" data-en="Drinking alcohol under the age of 20 is prohibited by law in Japan.">20歳未満の飲酒は法律で禁止されています。</p>
+<p data-ja="「店舗提供写真」の表示がない店舗のバナーは、イメージイラストです。" data-en="Banners without a “Photo by venue” label are illustrative artwork, not photographs.">「店舗提供写真」の表示がない店舗のバナーは、イメージイラストです。</p>
 <p><span data-ja="運営者：" data-en="Operator: ">運営者：</span>はちを · <a href="/privacy.html" data-ja="プライバシーポリシー" data-en="Privacy policy">プライバシーポリシー</a> · <a href="/#correction" data-ja="掲載リクエスト・情報修正" data-en="Listing requests & corrections">掲載リクエスト・情報修正</a></p>
 <p>© 2026 はちを</p>
 </div></footer>
@@ -228,7 +229,7 @@ function addVenueHoursLine(box,ja,regular,older=false){
  setVenueHoursLine(line,new Date());
 }
 const shopPhotos=new Map();
-function venueBanner(x){const banner=element('div','','venue-banner venue-banner-'+(cats[x.category]?x.category:'izakaya'));const photoId=x.reviewKey?shopPhotos.get(x.reviewKey):null;if(photoId){banner.classList.add('venue-banner-photo');const img=document.createElement('img');img.src='/api/photos?id='+encodeURIComponent(photoId);img.alt=tr(x.name+'の店外写真（店舗提供）','Storefront photo of '+x.name+' (provided by the venue)');img.decoding='async';banner.append(img,element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('店舗提供写真','Photo by venue'),'venue-banner-tag'));return banner}banner.setAttribute('aria-hidden','true');banner.append(element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('イメージ','Illustrative image'),'venue-banner-tag'));return banner}
+function venueBanner(x){const banner=element('div','','venue-banner venue-banner-'+(cats[x.category]?x.category:'izakaya'));const photoId=x.reviewKey?shopPhotos.get(x.reviewKey):null;if(photoId){banner.classList.add('venue-banner-photo');const img=document.createElement('img');img.src='/api/photos?id='+encodeURIComponent(photoId);img.alt=tr(x.name+'の店外写真（店舗提供）','Storefront photo of '+x.name+' (provided by the venue)');img.decoding='async';banner.append(img,element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('店舗提供写真','Photo by venue'),'venue-banner-tag'));return banner}banner.setAttribute('aria-hidden','true');banner.append(element('span',x.genre||label(cats[x.category]),'venue-banner-genre'));return banner}
 fetch('/api/photos').then(r=>r.json()).then(j=>{if(j&&j.ok&&Array.isArray(j.photos)&&j.photos.length){for(const p of j.photos)shopPhotos.set(p.venueKey,p.id);renderDetail()}}).catch(()=>{});
 function venueIntro(x){if(lang==='en'){const area=areaLabels[x.area]?.[1];return [label(cats[x.category]),area].filter(Boolean).join(' · ')}return [x.area,x.genre].filter(Boolean).join('の')}
 
