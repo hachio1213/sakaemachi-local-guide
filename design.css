@@ -723,3 +723,26 @@ main .card .details>div{background:transparent;border:0;
   border-bottom:1px solid rgba(240,212,154,.16);border-radius:0}
 .panel{background:transparent;border:0;border-top:1px solid rgba(240,212,154,.3);
   border-bottom:1px solid rgba(240,212,154,.3);border-radius:0;box-shadow:none}
+
+/* Hero atmosphere continues while scrolling (2026-12-17 user request):
+   the top photo becomes a fixed, darkened page background so the hero
+   and the rest of the page read as one continuous scene. */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.88) 55%,rgba(0,0,0,.96)),
+    url("/sakaemachi-market-night.webp") center top/cover no-repeat #000}
+header{background:transparent;box-shadow:none}
+.hero.hero-with-photo{border-color:rgba(240,212,154,.28);box-shadow:none}
+footer{background:rgba(0,0,0,.72)}
+
+/* Hours row must not stand out: the inline first-child light background
+   made only the hours row look white. Unify all detail rows. */
+#cards .details>div:first-child,#candidateCards .details>div:first-child,
+main .details>div:first-child{
+  background:transparent;color:#f0e2c8;border-radius:0}
+#cards .details>div>span,#candidateCards .details>div>span,
+main .details>div>span{color:#f0e2c8}
+#cards .details .venue-hours-line,#candidateCards .details .venue-hours-line{
+  color:#f0e2c8;font-weight:650}
+#cards .details>div:nth-child(4),#candidateCards .details>div:nth-child(4){color:#f0e2c8}
