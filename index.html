@@ -307,6 +307,22 @@ main.wrap{padding-top:clamp(17px,3vw,34px)}
 .map-pin.single .pin-badge{min-width:14px;width:14px;height:14px}
 .map-pin.selected{z-index:2}
 @media(max-width:520px){.map-content{padding-inline:12px}}
+
+/* Initial (pre-search) list: slightly smaller card text for scannability; body text stays >=12px */
+body.compact-initial #cards .card,body.compact-initial #candidateCards .card{padding:14px 16px}
+body.compact-initial #cards .card h3,body.compact-initial #candidateCards .card h3{font-size:19px}
+body.compact-initial .venue-banner{min-height:52px;padding:9px 14px;margin-bottom:9px}
+body.compact-initial .venue-banner-genre{font-size:17px}
+body.compact-initial #cards .details,body.compact-initial #candidateCards .details{gap:6px;margin:9px 0}
+body.compact-initial #cards .details>div,body.compact-initial #candidateCards .details>div{padding:7px 10px}
+body.compact-initial #cards .details>div>span,body.compact-initial #candidateCards .details>div>span{font-size:13.5px;line-height:1.5}
+body.compact-initial .venue-intro{font-size:12.5px}
+@media(max-width:640px){
+ body.compact-initial #cards .card h3,body.compact-initial #candidateCards .card h3{font-size:18px}
+ body.compact-initial .venue-banner:not(.venue-banner-photo){min-height:48px}
+ body.compact-initial .venue-banner:not(.venue-banner-photo) .venue-banner-genre{font-size:16px}
+ body.compact-initial #cards .details>div>span,body.compact-initial #candidateCards .details>div>span{font-size:13px;line-height:1.5}
+}
 </style><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <meta property="og:type" content="website"><meta property="og:title" content="栄町ローカルガイド｜沖縄・那覇グルメ"><meta property="og:description" content="那覇・栄町の居酒屋、Bar、せんべろ、深夜営業、喫煙、予算、決済情報を探せる地域密着型ガイド。"><meta property="og:url" content="https://sakaemachi-local-guide.pages.dev/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="栄町ローカルガイド｜沖縄・那覇グルメ"><meta name="twitter:description" content="那覇・栄町の居酒屋、Bar、せんべろ、深夜営業、喫煙、予算、決済情報を探せる地域密着型ガイド。"><link rel="stylesheet" href="design.css?v=20261216-6"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "栄町市場ガイド", "alternateName": "栄町ローカルガイド", "url": "https://sakaemachi-local-guide.pages.dev/", "inLanguage": "ja", "description": "那覇・安里の栄町市場周辺の飲食店・居酒屋・バーを、営業時間・喫煙・決済・予算の出典付きで探せる地域ガイド。", "publisher": {"@type": "Person", "name": "はちを"}, "sameAs": ["https://www.instagram.com/sakaemachi.local.guide/"]}</script></head><body><a class="skip" href="#find" data-ja="お店検索へ移動" data-en="Skip to venue search">お店検索へ移動</a><header><div class="wrap"><div class="top"><div class="brand"><img src="/favicon.png" class="brand-icon" alt="" width="32" height="32"><span class="brand-copy">SAKAEMACHI <span>LOCAL GUIDE</span></span></div><div class="lang" aria-label="Language"><button id="ja" type="button" class="active" aria-pressed="true">日本語</button><button id="en" type="button" aria-pressed="false">EN</button></div></div><div class="hero hero-with-photo">
  <img class="hero-photo" src="/sakaemachi-market-night.webp" alt="" width="1440" height="960" fetchpriority="high" decoding="async">
@@ -487,6 +503,7 @@ $('reviewForm').addEventListener('submit',async e=>{
 function candidateSmoking(x){return x.owner?.smoking&&x.owner.smoking!=='unknown'?x.owner.smoking:x.smokingInfo?.key||'unknown'}
 
 function candidatePayment(x){if(x.paymentFallback)return {methods:['cash'],ja:'現金のみ（暫定・店舗確認前）',en:'Cash only (provisional; not verified with the venue)',kind:'tentative',sourceName:'ガイドの暫定設定',sourceEn:'Provisional guide setting'};const o=x.owner,pi=x.paymentInfo;if(pi?.kind==='provided'||pi?.kind==='official'||pi?.supplementOwner||!(o?.payJa||o?.payEn||o?.payment?.length))return pi;return {methods:o.payment||[],ja:o.payJa,en:o.payEn,url:o.url,sourceName:o.sourceKind==='Instagram'?'店舗公式Instagram':'店舗発信情報',sourceEn:o.sourceKind==='Instagram'?'Official venue Instagram':'Owner-published information',checked:o.checked,kind:'owner'}}
+function paymentDisplayText(pi){if(!pi)return '';const detail=(lang==='en'?pi.en:pi.ja)||'';const labels=(pi.methods||[]).map(v=>label(payments[v])).filter(Boolean);if(!detail)return labels.join(' · ');const norm=s=>String(s).toLowerCase().replace(/[\s・·/／]/g,'');const d=norm(detail);if(labels.length&&labels.every(l=>d.includes(norm(l))))return detail;return [labels.join(' · '),detail].filter(Boolean).join(' / ')}
 function cashDefault(){return tr('決済方法は未確認（現金も要確認）','Payment methods unconfirmed (including cash)')}
 function payMatch(pi,key){return key==='all'||(key==='cash-provisional'?(!pi||['tentative','conflict'].includes(pi.kind)):key==='airpay'?pi?.provider==='Airペイ':pi?.methods?.includes(key)===true)}
 
@@ -1045,7 +1062,7 @@ function renderCandidates(all,q,sm,p,cat){
   a.append(venueBanner(x),element('span',tr(x.area,areaLabels[x.area]?.[1]||x.area),'note'),element('h3',x.name));const dayBadges=daytimeBadges(candidateDaytime(x));if(dayBadges)a.append(dayBadges);
   const checkNote=element('p',(lang==='en'?h?.statusEn:h?.statusJa)||((o||h?.kind==='official'||h?.kind==='owner')?tr('店舗発信情報あり・営業状況は要確認','Owner-published details; check current operation'):tr('営業状況は来店前に要確認','Check current operation before visiting')),'note');
   const unknown=tr('未確認','Unconfirmed'),d=element('div','','details');
-  const vals=[[tr('営業時間・定休日','Hours / closed days'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||(h?.kind==='reference'?tr('参考情報は出典ページで確認','See linked reference for hours'):tr('未確認・店舗情報で確認','Unconfirmed; check store details'))],[tr('喫煙','Smoking'),(lang==='en'?o?.smokingEn:o?.smokingJa)||(lang==='en'?si?.en:si?.ja)||unknown],[tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):pi?[pi.methods?.map(v=>label(payments[v])).filter(Boolean).join(' · '),lang==='en'?pi.en:pi.ja].filter(Boolean).join(' / '):'')||cashDefault()],[tr('平均予算（1人）','Typical budget (per person)'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):['izakaya','bar'].includes(x.category)?tr('（従来の参考予算・メニュー試算未確認）',' (previous reference; menu estimate unconfirmed)'):tr(bi.review?'（口コミ目安）':'（掲載目安）',bi.review?' (review estimate)':' (listed estimate)')))):unknown],[tr('住所','Address'),x.address||unknown]];
+  const vals=[[tr('営業時間・定休日','Hours / closed days'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||(h?.kind==='reference'?tr('参考情報は出典ページで確認','See linked reference for hours'):tr('未確認・店舗情報で確認','Unconfirmed; check store details'))],[tr('喫煙','Smoking'),(lang==='en'?o?.smokingEn:o?.smokingJa)||(lang==='en'?si?.en:si?.ja)||unknown],[tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):paymentDisplayText(pi))||cashDefault()],[tr('平均予算（1人）','Typical budget (per person)'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):['izakaya','bar'].includes(x.category)?tr('（従来の参考予算・メニュー試算未確認）',' (previous reference; menu estimate unconfirmed)'):tr(bi.review?'（口コミ目安）':'（掲載目安）',bi.review?' (review estimate)':' (listed estimate)')))):unknown],[tr('住所','Address'),x.address||unknown]];
   for(const [title,value] of vals){const b=element('div');b.append(element('b',title),element('span',value));d.append(b)}
   if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.firstElementChild,h.ja,vals[0][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
   if(x.foodLastOrder){const lo=x.foodLastOrder,b=d.firstElementChild;b.append(element('small',tr('料理の注文締切：','Food last order: ')+(lang==='en'?lo.en:lo.ja),'hour-date food-lo-note'));if(lo.url&&lo.url!==h?.url){const link=externalLink(lo.url,'料理の注文締切の出典','Food last order source');if(link){link.className='hour-source';b.append(link);}}}
@@ -1088,6 +1105,7 @@ function render() {
  const filterTotal=['smoke','pay','categoryFilter'].filter(id=>$(id).value!=='all').length+($('openOnly').checked?1:0);
  $('filterState').textContent=filterTotal?tr('（'+filterTotal+'件適用中）',' ('+filterTotal+' active)'):'';
  const all=eligible(),q=$('q').value.trim().toLowerCase(),sm=$('smoke').value,p=$('pay').value,cat=$('categoryFilter').value;syncGenreChips(all);
+ document.body.classList.toggle('compact-initial',!q&&sm==='all'&&p==='all'&&cat==='all'&&!$('openOnly').checked);
  const named=all.filter(x=>textMatches(x,q)&&venueTypeMatches(x,cat));
  const smokingMatches=x=>sm==='all'||x.smoking===sm;
  const paymentMatches=x=>p==='all'||(p==='cash-provisional'?!x.payment?.length:(x.payment||[]).includes(p));
