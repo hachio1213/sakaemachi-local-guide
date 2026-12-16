@@ -1070,3 +1070,67 @@ footer strong{color:var(--gold-2);letter-spacing:.14em}
   #cards .card,#candidateCards .card{padding:24px 8px 16px}
   #cards .details>div,#candidateCards .details>div{padding:8px 4px}
 }
+
+/* ============================================================
+   Design critique pass (2026-12-17, user approved 「ok、それで変更！」)
+   1. Hero hierarchy: heading > deck > button (3 levels only).
+      Count badge + station note are supporting info at 12-13px.
+   2. Spacing on 8px scale: sections 32px, card inner 16px,
+      elements 8px. One centre axis through sources/dates.
+   3. Four colours (black/red/gold/grey), two typefaces.
+      Shop name 27px, today's hours 17px, rest grey.
+      Body 15-17px, minimum 12px.
+   4. Primary CTA red, >=52px tall. Secondary grey, smaller.
+      All tap targets >=44px.
+   ============================================================ */
+/* 1. Hero: three levels only */
+.hero h1{font-size:clamp(36px,9vw,64px);line-height:1.16;margin:8px 0 16px}
+.hero-deck,.hero p{font-size:16px;line-height:1.7;margin:0 0 8px}
+.hero-site-name{font-size:16px}
+.hero-scope{font-size:13px}
+.hero-count-badge{font-size:12px;min-height:24px;padding:2px 8px;font-weight:700}
+.access-note{font-size:12px;margin-top:8px;padding:4px 8px;font-weight:600}
+.hero small{font-size:12px}
+/* 2. 8px spacing scale + centre axis */
+section,.visit-rail{margin-block:0;padding-block:32px}
+main section+section{margin-top:32px}
+#cards .card,#candidateCards .card{padding:24px 16px}
+#cards .details>div,#candidateCards .details>div{padding:8px 8px}
+#cards .venue-proof,#candidateCards .venue-proof,
+#cards .source-links,#candidateCards .source-links,
+#cards .hour-source,#candidateCards .hour-source,
+#cards .hour-date,#candidateCards .hour-date{
+  text-align:center;margin-inline:auto;max-width:640px}
+#cards .venue-proof>summary,#candidateCards .venue-proof>summary{
+  position:relative;justify-content:center;text-align:center;padding-inline:32px}
+.genre-chips,.visit-links,.venue-actions{gap:8px}
+/* 3. Type scale: name 27 / hours 17 / body 15-17 / min 12 */
+body{font-size:16px}
+#cards .card h3,#candidateCards .card h3{font-size:27px}
+#cards .details .venue-hours-line,#candidateCards .details .venue-hours-line{font-size:17px}
+#cards .details>div>span,#candidateCards .details>div>span{font-size:15px}
+#cards .venue-intro,#candidateCards .venue-intro{font-size:14px;color:var(--grey-400)}
+#cards .details b,#candidateCards .details b{font-size:12px}
+body .hour-source,body .source-links a,body .hour-date{font-size:12px}
+.visit-link small{font-size:12px}
+.venue-banner-tag{font-size:12px}
+/* 4. CTA: primary red >=52px, secondary grey smaller, taps >=44px */
+.hero .hero-find,.hero-with-photo .hero-actions .action,
+.query-search-button,.filter-search-button{
+  background:var(--red);color:#fff;min-height:52px;font-size:16px;font-weight:800}
+.hero .hero-find:hover,.query-search-button:hover,.filter-search-button:hover{
+  background:var(--red-bright)}
+#cards .venue-actions a,#candidateCards .venue-actions a,
+#cards .venue-actions .review-btn,#candidateCards .venue-actions .review-btn{
+  min-height:44px;font-size:13px}
+#cards .venue-actions .venue-profile,#candidateCards .venue-actions .venue-profile,
+#cards .venue-actions .review-btn,#candidateCards .venue-actions .review-btn{
+  background:var(--grey-900);border:1px solid var(--grey-700);color:var(--grey-200)}
+.genre-chip,.lang button,.genre-more>summary,#backToTop{min-height:44px}
+@media(max-width:640px){
+  section,.visit-rail{padding-block:24px}
+  #cards .card,#candidateCards .card{padding:24px 8px 16px}
+  #cards .card h3,#candidateCards .card h3{font-size:27px}
+  .hero h1{font-size:clamp(34px,10vw,44px)}
+  .hero .hero-find{width:100%;min-height:52px}
+}
