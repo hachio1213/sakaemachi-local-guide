@@ -536,3 +536,33 @@ header .visit-links:has(>[data-winter-party][hidden]) .visit-link:last-child{gri
 #candidateCards .venue-banner:not(.venue-banner-photo) .venue-banner-genre,
 main .venue-banner:not(.venue-banner-photo) .venue-banner-genre{
   text-shadow:0 1px 3px rgba(0,0,0,.85),0 2px 10px rgba(0,0,0,.55)}
+
+/* Source attribution: keep for trust, but visually quiet (2026-12-16) */
+body .hour-source,body .source-links a,body .venue-proof .hour-source{
+  font-size:11px;line-height:1.4;color:#8a7460;font-weight:600;
+  min-height:32px;margin-top:2px;text-underline-offset:2px}
+body .hour-date,body #cards .hour-date,body #candidateCards .hour-date{
+  font-size:10.5px;line-height:1.35;color:#9a8570;margin-top:1px}
+body .venue-proof{margin-top:8px}
+body .venue-proof>summary{font-size:12px;color:#9a7a4a;min-height:44px;display:flex;align-items:center}
+
+/* Tighter cards/detail: less dead whitespace, tap targets stay >=44px */
+#cards,#candidateCards{gap:12px}
+#cards .card,#candidateCards .card{padding:14px 16px}
+#cards .venue-banner,#candidateCards .venue-banner,main .venue-banner{
+  min-height:52px;padding:9px 14px;margin-bottom:9px}
+#cards .details,#candidateCards .details{gap:6px;margin:9px 0}
+#cards .details>div,#candidateCards .details>div{padding:7px 10px}
+body .venue-actions{margin-top:9px}
+body .venue-actions a,body .venue-actions .review-btn{min-height:48px;padding:9px 8px}
+main .card{padding:clamp(12px,3vw,18px)}
+main .details{margin:10px 0 2px}
+main .details>div{padding:7px 2px}
+@media(max-width:640px){
+  #cards .card,#candidateCards .card{padding:12px 13px}
+  #cards .venue-banner:not(.venue-banner-photo),
+  #candidateCards .venue-banner:not(.venue-banner-photo),
+  main .venue-banner:not(.venue-banner-photo){min-height:48px;padding:8px 12px;margin-bottom:8px}
+  #cards .details>div,#candidateCards .details>div{padding:6px 9px}
+  main .card{padding:12px 13px}
+}
