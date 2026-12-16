@@ -735,3 +735,14 @@ body::before{
 header{background:transparent;box-shadow:none}
 .hero.hero-with-photo{border-color:rgba(240,212,154,.28);box-shadow:none}
 footer{background:rgba(0,0,0,.72)}
+
+/* Hours row must not stand out: the inline first-child light background
+   made only the hours row look white. Unify all detail rows. */
+#cards .details>div:first-child,#candidateCards .details>div:first-child,
+main .details>div:first-child{
+  background:transparent;color:#f0e2c8;border-radius:0}
+#cards .details>div>span,#candidateCards .details>div>span,
+main .details>div>span{color:#f0e2c8}
+#cards .details .venue-hours-line,#candidateCards .details .venue-hours-line{
+  color:#f0e2c8;font-weight:650}
+#cards .details>div:nth-child(4),#candidateCards .details>div:nth-child(4){color:#f0e2c8}
