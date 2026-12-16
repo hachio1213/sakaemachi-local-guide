@@ -746,3 +746,47 @@ main .details>div>span{color:#f0e2c8}
 #cards .details .venue-hours-line,#candidateCards .details .venue-hours-line{
   color:#f0e2c8;font-weight:650}
 #cards .details>div:nth-child(4),#candidateCards .details>div:nth-child(4){color:#f0e2c8}
+
+/* Venue list: centred text, prominent shop names, white dividers only
+   (2026-12-17 user request). Shop name and source share the same centre
+   axis and side padding so they no longer look misaligned. */
+#cards .card,#candidateCards .card{text-align:center;padding-inline:8px}
+#cards .card h3,#candidateCards .card h3{
+  font-size:clamp(26px,6.4vw,32px);font-weight:900;line-height:1.35;
+  letter-spacing:.02em;color:#fffaf0;text-align:center;
+  margin:10px auto 6px;max-width:100%;text-wrap:balance;
+  text-shadow:0 2px 14px rgba(201,151,63,.35)}
+#cards .venue-intro,#candidateCards .venue-intro,
+#cards .details,#candidateCards .details,
+#cards .venue-proof,#candidateCards .venue-proof{
+  text-align:center;margin-inline:auto;max-width:640px}
+#cards .details>div,#candidateCards .details>div{
+  justify-items:center;text-align:center;padding-inline:4px}
+#cards .details b,#candidateCards .details b,
+#cards .details>div>span,#candidateCards .details>div>span{
+  text-align:center;margin-inline:auto}
+#cards .venue-proof>summary,#candidateCards .venue-proof>summary{
+  justify-content:center;text-align:center;gap:10px}
+#cards .source-links,#candidateCards .source-links,
+#cards .hour-source,#candidateCards .hour-source,
+#cards .hour-date,#candidateCards .hour-date{
+  display:block;text-align:center;margin-inline:auto;padding-inline:0}
+#cards .badges,#candidateCards .badges,
+#cards .venue-badges,#candidateCards .venue-badges{
+  justify-content:center;text-align:center}
+#cards .venue-banner,#candidateCards .venue-banner{margin-inline:auto}
+/* Dividers: white lines only (card separator + detail rows + proof) */
+#cards .card,#candidateCards .card,.cards .card{
+  border-bottom:1px solid rgba(255,255,255,.85)}
+#cards .card:hover,#candidateCards .card:hover,.cards .card:hover{
+  border-bottom-color:#fff}
+#cards .details>div,#candidateCards .details>div{
+  border-bottom:1px solid rgba(255,255,255,.38)}
+#cards .venue-proof,#candidateCards .venue-proof{
+  border-top:1px solid rgba(255,255,255,.55)}
+main .card{border-bottom:1px solid rgba(255,255,255,.85)}
+main .card .details>div{border-bottom:1px solid rgba(255,255,255,.38)}
+@media(max-width:640px){
+  #cards .card,#candidateCards .card{padding-inline:6px}
+  #cards .card h3,#candidateCards .card h3{font-size:27px}
+}
