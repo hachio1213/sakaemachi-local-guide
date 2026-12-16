@@ -1307,3 +1307,14 @@ body #cards .venue-proof .note,body #candidateCards .venue-proof .note{
   body.compact-initial #cards .card,body.compact-initial #candidateCards .card{
     padding:16px}
 }
+
+/* Collapse the tag row when a shop has no tag (2026-12-17 user
+   request: 「タグがない店がズレて見えるから、タグがないなら
+   余白を詰めて」). The fixed-height row kept shops without a
+   lunch/morning tag looking shifted by an empty 24px band plus
+   margins; hide the empty row entirely so the name sits directly
+   above the divider. Shops with a tag are unchanged. */
+body #cards .daytime-badges:empty,body #candidateCards .daytime-badges:empty{
+  display:none;min-height:0;margin:0}
+body #cards .card:has(>.daytime-badges:empty) .details,
+body #candidateCards .card:has(>.daytime-badges:empty) .details{margin-top:8px}
