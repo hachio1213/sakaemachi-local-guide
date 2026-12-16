@@ -1155,3 +1155,82 @@ body .hour-source,body .source-links a,body .hour-date{font-size:12px}
   #cards .venue-actions .review-btn,#candidateCards .venue-actions .review-btn{
     flex:1.4 1 auto}
 }
+
+/* Shop-name alignment fix (2026-12-17 user report:
+   「店名ズレてる、余白の量が明らかに違う」).
+   Centre alignment made the left margin depend on name length
+   (short vs long names differed by ~1/4 of the screen width), and
+   the optional lunch/morning tag row changed the vertical gap
+   between name and details. Switch the venue list to a fixed
+   left edge: every element (banner, name, tags, intro, details,
+   actions, sources) starts at the same 16px card padding, in both
+   the compact initial list and the filtered list. The tag row is
+   always rendered (see index.html daytimeBadges) with a fixed
+   28px height, so its presence no longer shifts the layout. */
+body #cards .card,body #candidateCards .card,
+body.compact-initial #cards .card,body.compact-initial #candidateCards .card{
+  padding:24px 16px 16px;text-align:left}
+body #cards .venue-banner,body #candidateCards .venue-banner{margin:0 0 8px}
+body #cards .card h3,body #candidateCards .card h3{
+  margin:8px 0;text-align:left;text-indent:0;text-wrap:pretty}
+body #cards .daytime-badges,body #candidateCards .daytime-badges,
+body #cards .badges,body #candidateCards .badges,
+body #cards .venue-badges,body #candidateCards .venue-badges{
+  display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;
+  gap:6px;min-height:28px;margin:0 0 8px;text-align:left}
+body #cards .daytime-badge,body #candidateCards .daytime-badge{
+  font-size:12px;line-height:1.4;padding:3px 10px}
+body #cards .story-badge,body #candidateCards .story-badge{
+  margin:0 0 8px;justify-content:flex-start;text-align:left}
+body #cards .venue-intro,body #candidateCards .venue-intro{
+  margin:0 0 8px;text-align:left}
+body #cards .details,body #candidateCards .details,
+body.compact-initial #cards .details,body.compact-initial #candidateCards .details{
+  margin:0;max-width:none;text-align:left}
+body #cards .details>div,body #candidateCards .details>div,
+body.compact-initial #cards .details>div,
+body.compact-initial #candidateCards .details>div{
+  padding:8px 0;text-align:left;justify-items:start}
+body #cards .details b,body #candidateCards .details b{
+  margin:0 0 2px;text-align:left;text-indent:0}
+body #cards .details>div>span,body #candidateCards .details>div>span{
+  margin:0;text-align:left;text-wrap:pretty}
+body #cards .details .hour-source,body #candidateCards .details .hour-source,
+body #cards .details .hour-date,body #candidateCards .details .hour-date{
+  margin:2px 0 0;padding-inline:0;text-align:left}
+body #cards .venue-actions,body #candidateCards .venue-actions{
+  justify-content:flex-start;margin:12px 0 4px;text-align:left}
+body #cards .venue-proof,body #candidateCards .venue-proof{
+  margin:8px 0 0;max-width:none;text-align:left}
+body #cards .venue-proof>summary,body #candidateCards .venue-proof>summary{
+  justify-content:flex-start;text-align:left;padding:0 32px 0 0}
+body #cards .venue-proof-groups,body #candidateCards .venue-proof-groups,
+body #cards .venue-proof-groups>div,body #candidateCards .venue-proof-groups>div{
+  margin:0;text-align:left}
+body #cards .venue-proof .venue-proof-label,
+body #candidateCards .venue-proof .venue-proof-label{
+  margin:12px 0 4px;text-align:left;text-indent:0}
+body #cards .venue-proof .hour-source,body #candidateCards .venue-proof .hour-source,
+body #cards .venue-proof .hour-date,body #candidateCards .venue-proof .hour-date{
+  margin:2px 0;padding-inline:0;text-align:left}
+body #cards .source-links,body #candidateCards .source-links{
+  justify-content:flex-start;margin:2px 0 6px;padding-inline:0;text-align:left}
+body #cards .venue-proof .note,body #candidateCards .venue-proof .note{
+  margin:10px 0 4px;text-align:left}
+@media(max-width:640px){
+  body #cards .card,body #candidateCards .card,
+  body.compact-initial #cards .card,body.compact-initial #candidateCards .card{
+    padding:24px 16px 16px}
+}
+
+/* Dividers between shop name / details and between detail rows
+   (2026-12-17 user request: 「営業時間と喫煙可否の間にも仕切り」
+   「店名との間にも仕切り」). White lines only, matching the
+   card separator system. */
+body #cards .details,body #candidateCards .details{
+  border-top:1px solid rgba(255,255,255,.85)}
+body #cards .details>div,body #candidateCards .details>div{
+  border-bottom:1px solid rgba(255,255,255,.38)}
+body #cards .details>div:last-child,
+body #candidateCards .details>div:last-child{
+  border-bottom:1px solid rgba(255,255,255,.85)}
