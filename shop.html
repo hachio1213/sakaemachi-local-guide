@@ -420,7 +420,7 @@ function renderDetail(){
     .sort((a,b)=>b.score-a.score||a.v.name.localeCompare(b.v.name,'ja')).slice(0,4);
   if(related.length){const relBox=element('div','','related-venues');relBox.append(element('h2',tr('関連店舗','Related places')));
     const relList=element('ul','','related-list');
-    for(const {v} of related){const li=document.createElement('li');const a=element('a',v.name);a.href='/shop.html?id='+encodeURIComponent(v.reviewKey);li.append(a);if(v.genre)li.append(element('small',' '+v.genre));relList.append(li)}
+    for(const {v} of related){const li=document.createElement('li');const a=element('a',v.name);a.href='/shop?id='+encodeURIComponent(v.reviewKey);li.append(a);if(v.genre)li.append(element('small',' '+v.genre));relList.append(li)}
     relBox.append(relList);box.append(relBox)}
   box.append(element('p',tr('情報が違う・古い場合は、','If anything looks wrong or outdated, '),'check-note'));
   const corr=element('a',tr('掲載リクエスト・情報修正からお知らせください','let us know via the correction form'));corr.href='/#correction';corr.className='hour-source';box.lastChild.append(corr);
