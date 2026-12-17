@@ -289,10 +289,10 @@ function openStateBadge(x){
 function sourceTypeLabel(kind){
   return kind==='provided'?tr('提供情報','Information supplied to the guide')
     :kind==='official'||kind==='owner'?tr('店舗発信','Owner-published')
-    :kind==='previousRef'?tr('過去情報・参考','Historical reference')
-    :kind==='conflict'?tr('情報相違・要確認','Conflicting sources')
+    :kind==='previousRef'?tr('過去情報','Historical information')
+    :kind==='conflict'?tr('情報相違','Conflicting sources')
     :kind==='tentative'?tr('暫定・店舗確認前','Provisional; not verified')
-    :tr('第三者掲載・参考','Third-party reference');
+    :tr('第三者掲載','Third-party listing');
 }
 function addSource(box,info,jaPrefix,enPrefix){
   if(!info)return;
@@ -346,7 +346,7 @@ function renderDetail(){
     [tr('住所','Address'),x.address||unknown],
     [tr('喫煙','Smoking'),smokeText||unknown],
     [tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):paymentDisplayText(pi))||cashDefault()],
-    [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):bi.kind==='reference'?tr('（参考）',' (reference)'):''))):unknown]
+    [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):bi.kind==='reference'&&/〜/.test(bi.ja||'')?tr('（参考）',' (reference)'):''))):unknown]
   ];
   for(const[title,value]of vals){const b=element('div');b.append(element('b',title),element('span',value));d.append(b)}
   if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.children[1],h.ja,vals[1][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
@@ -408,9 +408,9 @@ function renderDetail(){
   box.append(actions);
   $('stickyMap').href='#map';$('stickyMap').removeAttribute('target');$('stickyBar').hidden=false;document.body.style.paddingBottom='';
   const links=element('div','','source-links');
-  if(x.instagram&&x.instagram!==o?.url)links.append(externalLink(x.instagram,x.name==='ウラ酔醒'?'Instagram投稿（参考）':'Instagram（店舗案内リンク）',x.name==='ウラ酔醒'?'Instagram post (reference)':'Instagram (listed account)'));
-  if(x.menuUrl&&x.outsideUrl===x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー・外観写真（参考）','Menu & storefront photos (reference)'));
-  else{if(x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー（参考）','Menu (reference)'));if(x.outsideUrl)links.append(externalLink(x.outsideUrl,'外観写真（参考）','Storefront photos (reference)'))}
+  if(x.instagram&&x.instagram!==o?.url)links.append(externalLink(x.instagram,x.name==='ウラ酔醒'?'Instagram投稿':'Instagram（店舗案内リンク）',x.name==='ウラ酔醒'?'Instagram post':'Instagram (listed account)'));
+  if(x.menuUrl&&x.outsideUrl===x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー・外観写真','Menu & storefront photos'));
+  else{if(x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー','Menu'));if(x.outsideUrl)links.append(externalLink(x.outsideUrl,'外観写真','Storefront photos'))}
   if(x.officialUrl&&x.officialUrl!==h?.url)links.append(externalLink(x.officialUrl,'店舗公式ページ','Official venue page'));
   if(links.childElementCount){box.append(element('h2',tr('店舗・関連リンク','Venue & reference links')),links)}
   box.append(element('p',tr('情報が違う・古い場合は、','If anything looks wrong or outdated, '),'check-note'));
