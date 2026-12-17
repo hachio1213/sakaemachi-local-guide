@@ -1350,3 +1350,19 @@ main .badge.closed{background:var(--grey-900);color:#f0a49c;border-color:#7a3a34
 main .badge.unknown{background:var(--grey-900);color:var(--gold-2);border-color:var(--gold)}
 .sticky-bar{background:rgba(0,0,0,.92);border-top:1px solid rgba(201,151,63,.35)}
 .sticky-back,.actions .guide-btn{background:var(--grey-900);color:var(--paper);border:1px solid var(--grey-700)}
+
+/* Cuisine genre row + menu button in search results (2026-12-17
+   user request: 「店舗情報の検索で出てくる表示に料理ジャンルも
+   入れよう。メニューも確認できるボタンを」). Genre is the first
+   detail row so tourists filtering by conditions then cuisine see it
+   without relying on the banner. The menu button links only to the
+   registered menu URL (no copying) and sits full-width under the
+   existing action row so the three existing buttons keep their
+   smartphone widths; shops without a menu URL show no button. */
+body #cards .venue-actions,body #candidateCards .venue-actions{flex-wrap:wrap}
+body #cards .venue-actions .venue-menu,body #candidateCards .venue-actions .venue-menu{
+  flex:1 1 100%;min-height:48px;border:1.5px solid var(--gold);
+  background:var(--grey-900);color:var(--gold-2);border-radius:14px;
+  font-weight:850;text-align:center}
+body #cards .venue-actions .venue-menu:hover,body #candidateCards .venue-actions .venue-menu:hover{
+  background:#1c1c1c;color:#fff}
