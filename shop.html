@@ -246,7 +246,31 @@ function addVenueHoursLine(box,ja,regular,older=false){
  setVenueHoursLine(line,new Date());
 }
 const shopPhotos=new Map();
-function venueBanner(x){const banner=element('div','','venue-banner venue-banner-'+(cats[x.category]?x.category:'izakaya'));const photoId=x.reviewKey?shopPhotos.get(x.reviewKey):null;if(photoId){banner.classList.add('venue-banner-photo');const img=document.createElement('img');img.src='/api/photos?id='+encodeURIComponent(photoId);img.alt=tr(x.name+'の店外写真（店舗提供）','Storefront photo of '+x.name+' (provided by the venue)');img.decoding='async';banner.append(img,element('span',x.genre||label(cats[x.category]),'venue-banner-genre'),element('span',tr('店舗提供写真','Photo by venue'),'venue-banner-tag'));return banner}banner.setAttribute('aria-hidden','true');banner.append(element('span',x.genre||label(cats[x.category]),'venue-banner-genre'));return banner}
+
+// 「居酒屋」は抽象的なので店舗情報では使わず、具体的な料理ジャンルだけを表示する。
+// 根拠のない料理ジャンルは付けず、判断できない店は要確認とする。
+function cuisineGenreText(x,fallbackGenre){
+ const raw=String(x?.genre||fallbackGenre||'').normalize('NFKC');
+ const drop=new Set(['居酒屋','その他']);
+ const tokens=[];
+ for(let part of raw.split(/[、,]/)){
+  part=part.trim().replace(/（その他）/g,'').replace(/^その他/,'');
+  if(!part)continue;
+  part=part.replace(/中華居酒屋/g,'中華料理').replace(/立ち飲み居酒屋/g,'立ち飲み');
+  for(let t of part.split('・')){
+   t=t.trim();
+   if(!t||drop.has(t))continue;
+   if(t==='居酒屋')continue;
+   if(!tokens.includes(t))tokens.push(t);
+  }
+ }
+ if(tokens.length)return tokens.join('、');
+ const name=String(x?.name||'');
+ const byName=[['やきとん','やきとん'],['焼き鳥','焼き鳥'],['焼鳥','焼鳥'],['天ぷら','天ぷら'],['煮込み','煮込み'],['鉄板','鉄板焼き'],['島中華','中華料理'],['創作ダイニング','創作料理'],['食堂カフェ','食堂・カフェ'],['魚まる','魚料理'],['クサワケ','野菜料理']];
+ for(const [key,label] of byName)if(name.includes(key))return label;
+ return tr('料理ジャンル要確認','Cuisine to be confirmed');
+}
+function venueBanner(x){const banner=element('div','','venue-banner venue-banner-'+(cats[x.category]?x.category:'izakaya'));const photoId=x.reviewKey?shopPhotos.get(x.reviewKey):null;if(photoId){banner.classList.add('venue-banner-photo');const img=document.createElement('img');img.src='/api/photos?id='+encodeURIComponent(photoId);img.alt=tr(x.name+'の店外写真（店舗提供）','Storefront photo of '+x.name+' (provided by the venue)');img.decoding='async';banner.append(img,element('span',cuisineGenreText(x),'venue-banner-genre'),element('span',tr('店舗提供写真','Photo by venue'),'venue-banner-tag'));return banner}banner.setAttribute('aria-hidden','true');banner.append(element('span',cuisineGenreText(x),'venue-banner-genre'));return banner}
 fetch('/api/photos').then(r=>r.json()).then(j=>{if(j&&j.ok&&Array.isArray(j.photos)&&j.photos.length){for(const p of j.photos)shopPhotos.set(p.venueKey,p.id);renderDetail()}}).catch(()=>{});
 function venueIntro(x){return ''}
 
@@ -299,7 +323,7 @@ function renderDetail(){
   setMeta('name','description',desc);setMeta('property','og:type','website');setMeta('property','og:title',document.title);setMeta('property','og:description',desc);setMeta('property','og:url',canon);setMeta('name','twitter:card','summary');
   let cl=document.head.querySelector('link[rel="canonical"]');if(!cl){cl=document.createElement('link');cl.rel='canonical';document.head.append(cl)}cl.href=canon;
   const ld={'@context':'https://schema.org','@type':'Restaurant','name':x.name,'url':canon,'inLanguage':'ja'};
-  if(x.genre)ld.servesCuisine=x.genre;
+  const cuisine=cuisineGenreText(x);if(cuisine&&!cuisine.includes('要確認'))ld.servesCuisine=cuisine;
   if(x.address)ld.address={'@type':'PostalAddress','addressLocality':'那覇市','addressRegion':'沖縄県','streetAddress':x.address};
   const sc=document.createElement('script');sc.type='application/ld+json';sc.textContent=JSON.stringify(ld);document.head.append(sc);}catch(e){}
   const o=x.owner,h=x.hoursInfo,si=x.smokingInfo,pi=candidatePayment(x),bi=x.budgetInfo;
@@ -316,6 +340,7 @@ function renderDetail(){
   box.append(element('p',checkNote+(o?tr('（店舗発信情報の閲覧日：',' (owner information reviewed: ')+o.checked+'）':''),'check-note'));
   const d=element('div','','details');
   const vals=[
+    [tr('料理ジャンル','Cuisine'),cuisineGenreText(x)],
     [tr('本日の営業時間','Today\'s hours'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||unknown],
     [tr('住所','Address'),x.address||unknown],
     [tr('喫煙','Smoking'),smokeText||unknown],
@@ -323,21 +348,21 @@ function renderDetail(){
     [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):['izakaya','bar'].includes(x.category)?tr('（参考・要確認）',' (reference; unconfirmed)'):tr('（参考）',' (reference)')))):unknown]
   ];
   for(const[title,value]of vals){const b=element('div');b.append(element('b',title),element('span',value));d.append(b)}
-  if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.firstElementChild,h.ja,vals[0][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
-  if(x.foodLastOrder){const lo=x.foodLastOrder,b=d.firstElementChild;b.append(element('small',tr('料理の注文締切：','Food last order: ')+(lang==='en'?lo.en:lo.ja),'hour-date'));if(lo.url&&lo.url!==h?.url){const link=externalLink(lo.url,'料理の注文締切の出典','Food last order source');if(link){link.className='hour-source';b.append(link)}}}
-  addSource(d.children[0],h,'営業時間の出典：','Hours source: ');
-  if(h?.altUrl){const alt=externalLink(h.altUrl,h.altJa,h.altEn);if(alt){alt.className='hour-source';d.children[0].append(alt)}}
-  if(h&&hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)))d.children[0].append(element('small',tr('営業時間の出典は更新から3年超。来店前に要確認。','Hours source is over three years old; confirm before visiting.'),'hour-date'));
-  addSource(d.children[2],si,'喫煙情報の出典：','Smoking source: ');
-  if(si?.alt){const alt=externalLink(si.alt.url,'別の出典：'+si.alt.sourceName,'Additional source: '+(si.alt.sourceEn||si.alt.sourceName));if(alt){alt.className='hour-source';d.children[2].append(alt)}}
-  if(pi?.provider)d.children[3].append(element('small',tr('決済サービス：','Payment provider: ')+(lang==='en'?'AirPAY':pi.provider),'hour-date'));
-  if(pi?.providerNoteJa)d.children[3].append(element('small',tr(pi.providerNoteJa,pi.providerNoteEn||pi.providerNoteJa),'hour-date'));
-  addSource(d.children[3],pi,'決済情報の出典：','Payment source: ');
-  if(pi?.kind==='conflict')d.children[3].append(element('small',tr('情報相違・該当決済は要確認','Conflicting sources; check payment method'),'hour-date'));
-  for(const alt of pi?.alts||[]){const link=externalLink(alt.url,'別の決済出典：'+alt.sourceName,'Additional payment source: '+(alt.sourceEn||alt.sourceName));if(link){link.className='hour-source';d.children[3].append(link)}}
-  if(bi?.menuEstimate)d.children[4].append(element('small',lang==='en'?bi.detailEn:bi.detailJa,'hour-date'));
-  addSource(d.children[4],bi,'予算の出典：','Budget source: ');
-  for(const s of bi?.sources||[]){const el=externalLink(s.url,s.sourceName,s.sourceEn||s.sourceName);if(el){el.className='hour-source';d.children[4].append(el)}}
+  if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.children[1],h.ja,vals[1][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
+  if(x.foodLastOrder){const lo=x.foodLastOrder,b=d.children[1];b.append(element('small',tr('料理の注文締切：','Food last order: ')+(lang==='en'?lo.en:lo.ja),'hour-date'));if(lo.url&&lo.url!==h?.url){const link=externalLink(lo.url,'料理の注文締切の出典','Food last order source');if(link){link.className='hour-source';b.append(link)}}}
+  addSource(d.children[1],h,'営業時間の出典：','Hours source: ');
+  if(h?.altUrl){const alt=externalLink(h.altUrl,h.altJa,h.altEn);if(alt){alt.className='hour-source';d.children[1].append(alt)}}
+  if(h&&hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)))d.children[1].append(element('small',tr('営業時間の出典は更新から3年超。来店前に要確認。','Hours source is over three years old; confirm before visiting.'),'hour-date'));
+  addSource(d.children[3],si,'喫煙情報の出典：','Smoking source: ');
+  if(si?.alt){const alt=externalLink(si.alt.url,'別の出典：'+si.alt.sourceName,'Additional source: '+(si.alt.sourceEn||si.alt.sourceName));if(alt){alt.className='hour-source';d.children[3].append(alt)}}
+  if(pi?.provider)d.children[4].append(element('small',tr('決済サービス：','Payment provider: ')+(lang==='en'?'AirPAY':pi.provider),'hour-date'));
+  if(pi?.providerNoteJa)d.children[4].append(element('small',tr(pi.providerNoteJa,pi.providerNoteEn||pi.providerNoteJa),'hour-date'));
+  addSource(d.children[4],pi,'決済情報の出典：','Payment source: ');
+  if(pi?.kind==='conflict')d.children[4].append(element('small',tr('情報相違・該当決済は要確認','Conflicting sources; check payment method'),'hour-date'));
+  for(const alt of pi?.alts||[]){const link=externalLink(alt.url,'別の決済出典：'+alt.sourceName,'Additional payment source: '+(alt.sourceEn||alt.sourceName));if(link){link.className='hour-source';d.children[4].append(link)}}
+  if(bi?.menuEstimate)d.children[5].append(element('small',lang==='en'?bi.detailEn:bi.detailJa,'hour-date'));
+  addSource(d.children[5],bi,'予算の出典：','Budget source: ');
+  for(const s of bi?.sources||[]){const el=externalLink(s.url,s.sourceName,s.sourceEn||s.sourceName);if(el){el.className='hour-source';d.children[5].append(el)}}
   box.append(d);
   if(x.senberoInfo){const s=x.senberoInfo;
     box.append(element('h2',tr('せんべろセット','Senbero deal')));
