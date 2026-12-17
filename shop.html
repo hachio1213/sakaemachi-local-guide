@@ -346,7 +346,7 @@ function renderDetail(){
     [tr('住所','Address'),x.address||unknown],
     [tr('喫煙','Smoking'),smokeText||unknown],
     [tr('決済','Payment'),(x.paymentFallback?(lang==='en'?pi.en:pi.ja):paymentDisplayText(pi))||cashDefault()],
-    [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):tr('（参考）',' (reference)')))):unknown]
+    [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):bi.kind==='reference'?tr('（参考）',' (reference)'):''))):unknown]
   ];
   for(const[title,value]of vals){const b=element('div');b.append(element('b',title),element('span',value));d.append(b)}
   if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.children[1],h.ja,vals[1][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
