@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="栄町市場ガイドの店舗詳細。営業時間・定休日、喫煙、決済、平均予算を出典・確認日付きで表示します。">
+<meta name="description" content="栄町ローカルガイドの店舗詳細。営業時間・定休日、喫煙、決済、平均予算を出典・確認日付きで表示します。">
 <meta name="theme-color" content="#25251b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>店舗詳細｜栄町市場ガイド</title>
+<title>店舗詳細｜栄町ローカルガイド</title>
 <style>
 :root{--ink:#332519;--deep:#25251b;--bg:#fff8ed;--surface:#fffdf8;--line:#e9d7bc;--accent:#ffd084;--muted:#625347;--link:#763216;--red:#86352e;--rose:#f7e8e2;--ok:#2e6b3e;--okbg:#e3f0e4;--warn:#8a5a12;--warnbg:#fbf0d3;--closed:#8a2f28;--closedbg:#f7e3df}
 *{box-sizing:border-box}
@@ -309,7 +309,7 @@ function renderDetail(){
   const x=CANDIDATES.find(v=>v.reviewKey===id);
   const box=$('detail');box.replaceChildren();
   if(!x){
-    document.title=tr('店舗が見つかりません','Venue not found')+tr('｜栄町市場ガイド',' | Sakaemachi Local Guide');
+    document.title=tr('店舗が見つかりません','Venue not found')+tr('｜栄町ローカルガイド',' | Sakaemachi Local Guide');
     $('stickyBar').hidden=true;document.body.style.paddingBottom='0';
     const nf=element('div','','not-found');
     nf.append(element('h1',tr('店舗が見つかりませんでした','Venue not found')),
@@ -317,9 +317,9 @@ function renderDetail(){
     const a=element('a',tr('店舗一覧へ戻る','Back to listings'),'back-link');a.href='/';nf.append(a);
     box.append(nf);return;
   }
-  document.title=x.name+tr('｜栄町市場ガイド',' | Sakaemachi Local Guide');
+  document.title=x.name+tr('｜栄町ローカルガイド',' | Sakaemachi Local Guide');
   try{const canon='https://sakaemachi-local-guide.pages.dev/shop?id='+encodeURIComponent(x.reviewKey||'');
-  const desc=x.name+'（那覇・安里 栄町市場ガイド掲載）。営業時間・定休日、喫煙、決済、平均予算を出典・確認日付きで表示します。来店前に店舗へご確認ください。';
+  const desc=x.name+'（那覇・安里 栄町ローカルガイド掲載）。営業時間・定休日、喫煙、決済、平均予算を出典・確認日付きで表示します。来店前に店舗へご確認ください。';
   const setMeta=(a,v,c)=>{let m=document.head.querySelector('meta['+a+'="'+v+'"]');if(!m){m=document.createElement('meta');m.setAttribute(a,v);document.head.append(m)}m.content=c};
   setMeta('name','description',desc);setMeta('property','og:type','website');setMeta('property','og:title',document.title);setMeta('property','og:description',desc);setMeta('property','og:url',canon);setMeta('name','twitter:card','summary');
   let cl=document.head.querySelector('link[rel="canonical"]');if(!cl){cl=document.createElement('link');cl.rel='canonical';document.head.append(cl)}cl.href=canon;
