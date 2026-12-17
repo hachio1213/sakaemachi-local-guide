@@ -438,7 +438,7 @@ function cuisineGenreText(x,fallbackGenre){
  const drop=new Set(['居酒屋','その他']);
  const tokens=[];
  for(let part of raw.split(/[、,]/)){
-  part=part.trim().replace(/（その他）/g,'').replace(/^その他/,'');
+  part=part.trim().replace(/[（(]その他[）)]/g,'').replace(/^その他/,'');
   if(!part)continue;
   part=part.replace(/中華居酒屋/g,'中華料理').replace(/立ち飲み居酒屋/g,'立ち飲み');
   for(let t of part.split('・')){
