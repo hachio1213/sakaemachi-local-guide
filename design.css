@@ -1366,3 +1366,10 @@ body #cards .venue-actions .venue-menu,body #candidateCards .venue-actions .venu
   font-weight:850;text-align:center}
 body #cards .venue-actions .venue-menu:hover,body #candidateCards .venue-actions .venue-menu:hover{
   background:#1c1c1c;color:#fff}
+
+/* Popular search shortcuts (2026-12-17 audit P0) */
+.popular-search{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:12px;text-align:center}
+.popular-label{font-size:12px;font-weight:850;letter-spacing:.08em;color:var(--gold-2,#f0d49a)}
+.popular-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--gold,#c9973f);background:var(--grey-900,#171717);color:#fff;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
+.popular-chip:hover{background:#1c1c1c;color:var(--gold-2,#f0d49a)}
+.popular-chip:active{transform:scale(.98)}
