@@ -1370,6 +1370,14 @@ body #cards .venue-actions .venue-menu:hover,body #candidateCards .venue-actions
 /* Popular search shortcuts (2026-12-17 audit P0) */
 .popular-search{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:12px;text-align:center}
 .popular-label{font-size:12px;font-weight:850;letter-spacing:.08em;color:var(--gold-2,#f0d49a)}
-.popular-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--gold,#c9973f);background:var(--grey-900,#171717);color:#fff;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
+.popular-chip{display:inline-flex;flex:0 1 auto;width:auto;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--gold,#c9973f);background:var(--grey-900,#171717);color:#fff;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
 .popular-chip:hover{background:#1c1c1c;color:var(--gold-2,#f0d49a)}
 .popular-chip:active{transform:scale(.98)}
+
+/* Related venues on shop detail (2026-12-17 PR #84 final QA) */
+.related-venues{margin-top:28px;text-align:center}
+.related-list{list-style:none;margin:0;padding:0}
+.related-list li{margin:4px 0}
+.related-list a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:99px;border:1.5px solid var(--gold,#c9973f);color:#fff;font-weight:800;text-decoration:none}
+.related-list a:hover{background:#1c1c1c;color:var(--gold-2,#f0d49a)}
+.related-list small{display:block;margin-top:2px;color:var(--muted,#b8ab94);font-size:12px}
