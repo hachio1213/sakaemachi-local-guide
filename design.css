@@ -1427,3 +1427,53 @@ body #cards .venue-actions .venue-menu:hover,body #candidateCards .venue-actions
   font-size:20px;line-height:1;right:12px;bottom:12px;opacity:.92}
 body:has(>.sticky-bar){padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 body:has(>.sticky-bar)>footer{padding-bottom:28px}
+
+/* Audit display fixes (2026-12-17 third-party audit follow-up).
+   Root cause of the unreadable feature-page text: the pages' inline
+   light-theme styles (beige notice box / near-white table) are loaded
+   before this dark layer, which recoloured the text light grey but
+   left those light backgrounds in place (contrast ~1.2-1.4:1).
+   Bring the notice box and tables into the same black/grey system
+   as the rest of the site instead of light text on light ground. */
+main .notice:not(:empty){
+  box-sizing:border-box;padding:14px 18px;overflow-wrap:anywhere;
+  background:var(--grey-900);color:var(--paper);
+  border:1px solid var(--grey-700);border-left:3px solid var(--red-bright);
+  border-radius:12px}
+main .note:not(:empty){box-sizing:border-box;padding:14px 18px;overflow-wrap:anywhere}
+main table{background:var(--grey-900);color:var(--paper)}
+main thead th{background:var(--grey-800);color:var(--paper)}
+main th,main td{border-color:var(--grey-700);color:var(--grey-200)}
+main table small{color:#c9c9c9}
+main table a{color:var(--gold-2)}
+
+/* Guide / in-page navigation: same layout and colour on every page,
+   including guide/hajimete which has no inline base styles and was
+   falling back to unstyled blue/purple links. */
+header nav[aria-label="ガイド"],
+main nav[aria-label="ページ内の案内"],
+main nav[aria-label="特集内の移動"],
+main nav[aria-label="予算からお店を絞る"]{
+  display:flex;flex-wrap:wrap;gap:8px 18px}
+header nav[aria-label="ガイド"] a,
+main nav[aria-label="ページ内の案内"] a,
+main nav[aria-label="特集内の移動"] a,
+main nav[aria-label="予算からお店を絞る"] a{
+  display:inline-flex;align-items:center;min-height:44px;
+  color:var(--gold-2);font-weight:700;text-underline-offset:.2em}
+footer a{color:var(--gold-2);text-underline-offset:.2em}
+
+/* Back-to-top must not cover shop cards. A fixed button always
+   overlays whatever scrolls under it, so below the width where the
+   centred 1120px column leaves a natural gutter, reserve a right
+   gutter for the card lists equal to the button plus its offset.
+   Card names, budgets and action buttons then never pass under it.
+   Bottom padding lets the footer scroll clear of it at page end. */
+#backToTop{right:calc(10px + env(safe-area-inset-right));
+  bottom:calc(10px + env(safe-area-inset-bottom));opacity:1}
+body:has(#backToTop){padding-bottom:76px}
+@media(max-width:1240px){
+  body:has(#backToTop) #cards,
+  body:has(#backToTop) #candidateCards{
+    box-sizing:border-box;padding-right:68px}
+}
