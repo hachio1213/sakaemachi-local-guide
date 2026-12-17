@@ -17,7 +17,8 @@ jobs:
           import urllib.request, urllib.parse, xml.etree.ElementTree as ET
           base = 'https://sakaemachi-local-guide.pages.dev'
           def get(url):
-              with urllib.request.urlopen(url, timeout=20) as r:
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; SakaemachiSiteHealth/1.0)'})
+              with urllib.request.urlopen(req, timeout=20) as r:
                   return r.read(), r.headers.get_content_type()
           get(base + '/')
           robots, _ = get(base + '/robots.txt')
