@@ -3,7 +3,9 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - venues.js
       - index.html
+      - shop.html
       - .github/workflows/store-data-audit.yml
   schedule:
     - cron: '43 22 * * 1'
@@ -18,28 +20,52 @@ jobs:
       - name: Audit candidate records
         run: |
           python - <<'PY'
-          import json,re,collections
+          import json, os, re, collections
           from pathlib import Path
-          s=Path('index.html').read_text()
-          m=re.search(r'const CANDIDATES\s*=\s*(\[[^\n]*\]);',s)
-          assert m, 'Candidate data not found'
-          rows=json.loads(m.group(1))
-          assert isinstance(rows,list) and rows
-          keys=collections.Counter()
-          issues=[]
+
+          # 店舗データ正本は venues.js（index.html / shop.html で共有）
+          s = Path('venues.js').read_text()
+          m = re.search(r'const CANDIDATES\s*=\s*(\[[^\n]*\]);', s)
+          assert m, 'Candidate data not found in venues.js'
+          rows = json.loads(m.group(1))
+          assert isinstance(rows, list) and rows
+
+          # 表示側が正本を読み込んでいるか整合性を確認
+          for page in ('index.html', 'shop.html'):
+              assert 'venues.js' in Path(page).read_text(), f'{page} does not load venues.js'
+
+          keys = collections.Counter()
+          missing = []
           for r in rows:
-              name=r.get('name','(unnamed)')
-              key=r.get('reviewKey')
-              if key: keys[key]+=1
-              else: issues.append((name,'missing reviewKey'))
-              for field in ('name','area','category','genre','address','source','hoursInfo','smokingInfo','paymentInfo','budgetInfo'):
-                  if not r.get(field): issues.append((name,'missing '+field))
-          for k,n in keys.items():
-              if n>1: issues.append((k,'duplicate reviewKey'))
-          print('Candidate records:',len(rows))
-          print('Issues:',len(issues))
-          for issue in issues: print(*issue,sep=': ')
-          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write(f'Candidate records: {len(rows)}; issues: {len(issues)}\n\n')
-              for name,issue in issues: f.write(f'- {name}: {issue}\n')
+              name = r.get('name', '(unnamed)')
+              key = r.get('reviewKey')
+              if key:
+                  keys[key] += 1
+              else:
+                  missing.append((name, 'missing reviewKey'))
+              for field in ('name', 'area', 'category', 'genre', 'address', 'source',
+                            'hoursInfo', 'smokingInfo', 'paymentInfo', 'budgetInfo'):
+                  if not r.get(field):
+                      missing.append((name, 'missing ' + field))
+          duplicates = [(k, n) for k, n in keys.items() if n > 1]
+
+          print('Candidate records:', len(rows))
+          print('Missing fields:', len(missing))
+          for name, issue in missing:
+              print(f'{name}: {issue}')
+          print('Duplicate reviewKeys:', len(duplicates))
+          for k, n in duplicates:
+              print(f'{k}: duplicate reviewKey x{n}')
+
+          summary = os.environ.get('GITHUB_STEP_SUMMARY')
+          if summary:
+              with open(summary, 'a') as f:
+                  f.write('## Store data audit\n\n')
+                  f.write(f'- Candidate records: {len(rows)}\n')
+                  f.write(f'- Missing fields: {len(missing)}\n')
+                  f.write(f'- Duplicate reviewKeys: {len(duplicates)}\n')
+                  for name, issue in missing:
+                      f.write(f'  - {name}: {issue}\n')
+                  for k, n in duplicates:
+                      f.write(f'  - {k}: duplicate reviewKey x{n}\n')
           PY
