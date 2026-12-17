@@ -1477,3 +1477,17 @@ body:has(#backToTop){padding-bottom:76px}
   body:has(#backToTop) #candidateCards{
     box-sizing:border-box;padding-right:68px}
 }
+
+/* Audit P1-3 (案B): on mobile the filter panel scrolls internally and
+   the CTA bar sits below the scroll area, so genre buttons never pass
+   under the bar while scrolling. CTA stays visible while panel is open. */
+@media(max-width:640px){
+  #filterPanel[open]{display:flex;flex-direction:column;
+    max-height:calc(100dvh - 24px)}
+  #filterPanel[open] .filter-options{overflow-y:auto;
+    overscroll-behavior:contain;min-height:0;padding-bottom:16px;
+    scroll-padding-bottom:16px}
+  #filterPanel[open]>.filter-reset{position:static;flex:none;margin-top:10px}
+  .genre-chip,.genre-more>summary,.genre-more select{
+    scroll-margin-bottom:16px}
+}
