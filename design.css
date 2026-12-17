@@ -1407,3 +1407,23 @@ body #cards .venue-actions .venue-menu:hover,body #candidateCards .venue-actions
 .actions .share-btn:active{transform:scale(.98)}
 .share-status{margin:8px 0 0;text-align:center;color:var(--gold-2,#f0d49a);font-weight:700}
 .share-status:empty{display:none}
+
+/* Mobile QA fixes (2026-12-17 user request: まとめて修正).
+   Popular-search nav sat in one column of the 2-column filters grid,
+   so chips stacked vertically on the left. Span the full row.
+   Related-venue pills were one per line; wrap them centred.
+   The back-to-top pill covered card budget values; shrink it to a
+   round arrow button. Reserve more room under the shop sticky bar
+   so it never covers footer text at the page end. */
+.filters>.popular-search{grid-column:1/-1;width:100%}
+.related-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.related-list li{display:flex;flex-direction:column;align-items:center;margin:0}
+.empty .clear-filters{display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;margin-top:14px;padding:10px 28px;border-radius:99px;
+  border:1.5px solid var(--gold,#c9973f);background:var(--grey-900,#171717);
+  color:var(--gold-2,#f0d49a);font:inherit;font-size:15px;font-weight:850;cursor:pointer}
+.empty .clear-filters:hover{background:#1c1c1c;color:#fff}
+#backToTop{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;
+  font-size:20px;line-height:1;right:12px;bottom:12px;opacity:.92}
+body:has(>.sticky-bar){padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+body:has(>.sticky-bar)>footer{padding-bottom:28px}
