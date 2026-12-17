@@ -1327,8 +1327,26 @@ body #candidateCards .card:has(>.daytime-badges:empty) .details{margin-top:8px}
    leaving a lone card and an empty half-row. After the winter card
    hides (2027-02-01) there are 8, so it returns to a normal cell
    and every row stays even. */
-header .visit-links .visit-link-wide{grid-column:span 4}
+header .visit-links .visit-link.visit-link-wide{grid-column:1/-1;min-height:88px;border-top:2px solid #e88bb0}
 @media(max-width:900px){
-  header .visit-links .visit-link-wide{grid-column:span 2}
+  header .visit-links .visit-link.visit-link-wide{min-height:84px}
 }
-header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:auto}
+header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:auto;min-height:112px;border-top-color:var(--gold)}
+@media(max-width:640px){
+  header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{min-height:104px}
+}
+
+/* Daily batch 2026-12-17 visual QA fixes.
+   Feature-page link pills were 50px tall, 850 weight, 22px side
+   padding, so a long source label wrapped over two lines and
+   outweighed the shop name and hours. Keep 44px tap targets,
+   quieter type. Detail badges and the sticky back button kept
+   their old white backgrounds under the dark theme, leaving
+   pale gold text on white; give them the dark grey system. */
+main .links a{min-height:44px;padding:8px 14px;font-size:13px;font-weight:700}
+main .badge{background:var(--grey-900);color:var(--paper);border-color:var(--grey-700)}
+main .badge.open{background:var(--grey-900);color:#9fd8ae;border-color:#3f6b4a}
+main .badge.closed{background:var(--grey-900);color:#f0a49c;border-color:#7a3a34}
+main .badge.unknown{background:var(--grey-900);color:var(--gold-2);border-color:var(--gold)}
+.sticky-bar{background:rgba(0,0,0,.92);border-top:1px solid rgba(201,151,63,.35)}
+.sticky-back,.actions .guide-btn{background:var(--grey-900);color:var(--paper);border:1px solid var(--grey-700)}
