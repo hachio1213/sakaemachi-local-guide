@@ -85,6 +85,7 @@ footer a{color:var(--accent)}
 <footer><div class="wrap">
 <strong>SAKAEMACHI LOCAL GUIDE</strong>
 <p data-ja="当サイトは独立した非公式ガイドであり、各店舗・栄町市場とは関係ありません。掲載情報は変わることがあります。来店前に店舗へご確認ください。" data-en="This is an independent, unofficial guide, not affiliated with any venue or Sakaemachi Market. Details may change; confirm with the venue before visiting.">当サイトは独立した非公式ガイドであり、各店舗・栄町市場とは関係ありません。掲載情報は変わることがあります。来店前に店舗へご確認ください。</p>
+<p><span data-ja="修正・削除依頼：" data-en="Corrections and removal requests: ">修正・削除依頼：</span><a href="mailto:sakaemachi-guide@muse.ai">sakaemachi-guide@muse.ai</a></p>
 <p data-ja="20歳未満の飲酒は法律で禁止されています。" data-en="Drinking alcohol under the age of 20 is prohibited by law in Japan.">20歳未満の飲酒は法律で禁止されています。</p>
 <p data-ja="写真のない店舗は、ジャンル名の帯で表示しています。" data-en="Venues without a photo are shown with a genre banner instead.">写真のない店舗は、ジャンル名の帯で表示しています。</p>
 <p><span data-ja="運営者：" data-en="Operator: ">運営者：</span>M&amp;H · <a href="/privacy.html" data-ja="プライバシーポリシー" data-en="Privacy policy">プライバシーポリシー</a> · <a href="/#correction" data-ja="掲載リクエスト・情報修正" data-en="Listing requests & corrections">掲載リクエスト・情報修正</a></p>
@@ -408,10 +409,8 @@ function renderDetail(){
   $('stickyMap').href='#map';$('stickyMap').removeAttribute('target');$('stickyBar').hidden=false;document.body.style.paddingBottom='';
   const links=element('div','','source-links');
   if(x.instagram&&x.instagram!==o?.url)links.append(externalLink(x.instagram,x.name==='ウラ酔醒'?'Instagram投稿（参考）':'Instagram（店舗案内リンク）',x.name==='ウラ酔醒'?'Instagram post (reference)':'Instagram (listed account)'));
-  if(o)links.append(externalLink(o.url,o.sourceKind==='Instagram'?'店舗発信情報の出典：Instagram':'店舗発信情報の出典：食べログ',o.sourceKind==='Instagram'?'Owner information: Instagram':'Owner information: Tabelog'));
   if(x.menuUrl&&x.outsideUrl===x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー・外観写真（参考）','Menu & storefront photos (reference)'));
   else{if(x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー（参考）','Menu (reference)'));if(x.outsideUrl)links.append(externalLink(x.outsideUrl,'外観写真（参考）','Storefront photos (reference)'))}
-  if(x.source&&x.source.startsWith('https://')&&x.source!==x.menuUrl&&x.source!==x.outsideUrl&&x.source!==o?.url)links.append(externalLink(x.source,'店舗情報の出典','Listing source'));
   if(x.officialUrl&&x.officialUrl!==h?.url)links.append(externalLink(x.officialUrl,'店舗公式ページ','Official venue page'));
   if(links.childElementCount){box.append(element('h2',tr('店舗・関連リンク','Venue & reference links')),links)}
   box.append(element('p',tr('情報が違う・古い場合は、','If anything looks wrong or outdated, '),'check-note'));
