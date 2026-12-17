@@ -1381,3 +1381,29 @@ body #cards .venue-actions .venue-menu:hover,body #candidateCards .venue-actions
 .related-list a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:99px;border:1.5px solid var(--gold,#c9973f);color:#fff;font-weight:800;text-decoration:none}
 .related-list a:hover{background:#1c1c1c;color:var(--gold-2,#f0d49a)}
 .related-list small{display:block;margin-top:2px;color:var(--muted,#b8ab94);font-size:12px}
+
+/* Year-end hours caution + share button + remove-one-filter
+   (2026-12-17 user request). The caution sits by the open-now
+   filter and at the top of open-now results so the regular-hours
+   judgement is not mistaken for year-end hours; the link goes to
+   confirmed-only year-end information. */
+.yearend-note a,.yearend-result-note .yearend-link{
+  display:inline-flex;align-items:center;min-height:44px;
+  color:var(--gold-2,#f0d49a);font-weight:800;text-decoration:underline}
+.yearend-note a:hover,.yearend-result-note .yearend-link:hover{color:#fff}
+.active-filters{margin:14px auto 4px;text-align:center}
+.active-filters-label{margin:0 0 8px;font-size:13px;color:var(--muted,#b8ab94)}
+.active-filters-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.active-filter-chip{display:inline-flex;flex:0 1 auto;width:auto;align-items:center;justify-content:center;
+  min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--gold,#c9973f);
+  background:var(--grey-900,#171717);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.active-filter-chip:hover{background:#1c1c1c;color:var(--gold-2,#f0d49a)}
+.active-filter-chip:active{transform:scale(.98)}
+.actions .share-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+  padding:10px 18px;border-radius:10px;border:1.5px solid var(--gold,#c9973f);
+  background:var(--grey-900,#171717);color:var(--gold-2,#f0d49a);
+  font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.actions .share-btn:hover{background:#1c1c1c;color:#fff}
+.actions .share-btn:active{transform:scale(.98)}
+.share-status{margin:8px 0 0;text-align:center;color:var(--gold-2,#f0d49a);font-weight:700}
+.share-status:empty{display:none}
