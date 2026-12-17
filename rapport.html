@@ -12,7 +12,7 @@
 <meta property="og:title" content="ラポールビルの夜の店">
 <meta property="og:description" content="那覇・安里、栄町のラポールビルのバー・ラウンジ・ガールズバー等。出典と確認日付き。">
 <meta property="og:url" content="https://sakaemachi-local-guide.pages.dev/rapport">
-<link rel="stylesheet" href="design.css?v=20261217-20">
+<link rel="stylesheet" href="design.css?v=20261217-22">
 <style>
 :root{color-scheme:dark;--ink:#f7ecf1;--muted:#d3b3c0;--paper:#0d0a0c;--light:#1c1218;--line:#4a2a38;--link:#f0a6c2;--pink:#e88bb0;--pink-deep:#b83a6b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#2a1420 0%,var(--paper) 55%);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif;overflow-wrap:anywhere}
@@ -37,10 +37,17 @@ a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
 .chip{appearance:none;border:1px solid var(--line);background:#1c1218;color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
 .chip[aria-pressed="true"]{background:linear-gradient(135deg,#d96a94,var(--pink-deep));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(184,58,107,.4)}
-.count{color:var(--muted);font-size:.9rem;margin:0 0 12px;background:none!important;border:0!important}
+.count{color:#f6c3d6!important;font-size:.95rem;font-weight:700;margin:0 0 12px;background:none!important;border:0!important;padding:0!important;width:auto!important}
 .card[hidden]{display:none}
 .floor-badge{display:inline-block;background:rgba(232,139,176,.16);border:1px solid rgba(232,139,176,.45);color:#f6c3d6;border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:800;margin-bottom:6px}
 ::selection{background:var(--pink-deep);color:#fff}
+.detail-btn{appearance:none;display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:8px 20px;border-radius:999px;border:1.5px solid var(--pink);background:rgba(232,139,176,.14);color:#f6c3d6;font:inherit;font-weight:800;cursor:pointer}
+.detail-btn:hover{background:rgba(232,139,176,.28);color:#fff}
+#shopDetail{border:1px solid var(--line);border-radius:18px;background:#1c1218;color:var(--ink);max-width:min(92vw,480px);padding:22px}
+#shopDetail::backdrop{background:rgba(0,0,0,.72)}
+#shopDetail h2{margin:0 0 4px;font-size:1.3rem;color:#fdf3f7}
+#shopDetail dl{margin:0}#shopDetail dt{font-size:.8rem;color:var(--pink);margin-top:10px}#shopDetail dd{margin:0;color:#f0dde5}
+#shopDetail .close-btn{appearance:none;display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:8px 24px;border-radius:999px;border:1.5px solid var(--pink);background:transparent;color:#f6c3d6;font:inherit;font-weight:800;cursor:pointer}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{width:min(100% - 24px,800px)}}
 </style>
 </head>
@@ -208,6 +215,12 @@ a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 <p class="note">「営業継続は要確認」の店は、直近1年以内の営業確認情報が見つからなかった店です。古い掲載を根拠に営業中と断定していません。来店前に必ずご確認ください。</p>
 <p class="note">料金には税金・サービス料・延長料金などが別途かかる場合があります。総額は入店前に店舗でご確認ください。</p>
 </div></main>
+<dialog id="shopDetail" aria-labelledby="shopDetailName">
+<h2 id="shopDetailName"></h2>
+<div id="shopDetailBody"></div>
+<p class="note">ラポールビル特集の掲載情報です。営業時間・料金は変更されることがあります。来店前に店舗へご確認ください。20歳未満の入店・飲酒はできません。</p>
+<button type="button" class="close-btn" id="shopDetailClose">閉じる</button>
+</dialog>
 <footer><div class="wrap">
 <a href="./">栄町ローカルガイド ホーム</a>
 <div class="guide-footer-info" style="overflow-wrap:anywhere;margin-top:14px;line-height:1.65">
@@ -235,6 +248,25 @@ function apply(key){
 }
 chips.forEach(function(ch){ch.addEventListener('click',function(){apply(ch.dataset.filter);});});
 apply('all');
+var dlg=document.getElementById('shopDetail');
+document.getElementById('shopDetailClose').addEventListener('click',function(){dlg.close();});
+cards.forEach(function(c){
+  var btn=document.createElement('button');
+  btn.type='button';btn.className='detail-btn';btn.textContent='店舗詳細を見る';
+  btn.setAttribute('aria-label',(c.querySelector('h3')||{}).textContent+'の店舗詳細を見る');
+  btn.addEventListener('click',function(){
+    document.getElementById('shopDetailName').textContent=(c.querySelector('h3')||{}).textContent||'';
+    var body=document.getElementById('shopDetailBody');body.innerHTML='';
+    var floor=c.querySelector('.floor-badge');
+    if(floor){var fp=document.createElement('p');fp.className='note';fp.textContent='ラポールビル '+floor.textContent;body.appendChild(fp);}
+    var dl=c.querySelector('dl');if(dl)body.appendChild(dl.cloneNode(true));
+    var small=c.querySelector('small');if(small)body.appendChild(small.cloneNode(true));
+    var link=c.querySelector('a[href^="https://www.instagram.com/"]');
+    if(link){var lp=document.createElement('p');lp.appendChild(link.cloneNode(true));body.appendChild(lp);}
+    if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+  });
+  c.appendChild(btn);
+});
 })();
 </script>
 </body>
