@@ -1520,3 +1520,14 @@ body:has(#filterPanel[open]){overflow:hidden}
   .lang{gap:4px;flex:none}
   .lang button{min-width:44px;min-height:44px;padding:8px 6px;font-size:12px}
 }
+
+/* Family feature entrance on the top page (2026-12-18).
+   With the winter-party card visible there are 10 scene cards:
+   family and Rapport each span 2 columns so no row is left half
+   empty (4 cols desktop, 2 cols mobile). After the winter card
+   hides there are 9, so family returns to a normal cell and
+   Rapport spans the full row. */
+header .visit-links .visit-link.visit-link-family{background:linear-gradient(135deg,#7a4a12,#b97a1e);grid-column:span 2}
+header .visit-links .visit-link.visit-link-wide{grid-column:span 2}
+header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-family{grid-column:auto}
+header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:1/-1}
