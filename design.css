@@ -1478,16 +1478,36 @@ body:has(#backToTop){padding-bottom:76px}
     box-sizing:border-box;padding-right:68px}
 }
 
-/* Audit P1-3 (案B): on mobile the filter panel scrolls internally and
-   the CTA bar sits below the scroll area, so genre buttons never pass
-   under the bar while scrolling. CTA stays visible while panel is open. */
+/* Audit P1-3 fixed panel: while open, the filter panel is fixed inside
+   the viewport at every width. Options scroll internally and the CTA
+   bar is pinned below the scroll area, so the CTA is always visible
+   and no control ever passes underneath it. */
+#filterPanel[open]{
+  position:fixed;z-index:60;
+  top:calc(10px + env(safe-area-inset-top));
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);
+  width:min(720px,calc(100vw - 20px));
+  display:flex;flex-direction:column;
+  background:var(--grey-950,#0a0a0a);
+  border:1px solid var(--grey-700);border-radius:18px;
+  box-shadow:0 24px 64px rgba(0,0,0,.55);
+  padding:10px;box-sizing:border-box}
+#filterPanel[open]>summary{flex:none}
+#filterPanel[open] .filter-options{
+  flex:1 1 auto;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:10px 2px 16px;margin:0;scroll-padding-bottom:16px}
+#filterPanel[open]>.filter-reset{
+  position:static;flex:none;margin-top:10px;bottom:auto}
+#filterPanel[open] .genre-chip,
+#filterPanel[open] .genre-more>summary,
+#filterPanel[open] .genre-more select{scroll-margin-bottom:16px}
+body:has(#filterPanel[open]){overflow:hidden}
 @media(max-width:640px){
-  #filterPanel[open]{display:flex;flex-direction:column;
-    max-height:calc(100dvh - 24px)}
-  #filterPanel[open] .filter-options{overflow-y:auto;
-    overscroll-behavior:contain;min-height:0;padding-bottom:16px;
-    scroll-padding-bottom:16px}
-  #filterPanel[open]>.filter-reset{position:static;flex:none;margin-top:10px}
-  .genre-chip,.genre-more>summary,.genre-more select{
-    scroll-margin-bottom:16px}
+  #filterPanel[open]{width:calc(100vw - 16px);
+    top:calc(8px + env(safe-area-inset-top));
+    bottom:calc(8px + env(safe-area-inset-bottom));padding:8px}
 }
+#filterPanel[open]::details-content{
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
