@@ -72,7 +72,7 @@ footer a{color:var(--accent)}
 .shop-map-credit{font-size:11px;color:var(--muted);margin:2px 0 0}
 .shop-map-credit a{color:var(--link)}
 @media (max-width:420px){.details>div{grid-template-columns:5.4em minmax(0,1fr)}}
-</style><link rel="stylesheet" href="design.css?v=20261218-26"></head>
+</style><link rel="stylesheet" href="design.css?v=20261218-29"></head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="/">SAKAEMACHI <span>LOCAL GUIDE</span></a>
@@ -100,6 +100,7 @@ footer a{color:var(--accent)}
 <script>
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ja';
 const $=id=>document.getElementById(id),tr=(a,b)=>lang==='ja'?a:b;
+const FAMILY={'c-vs21mf':'お子様連れOK・全席禁煙（店舗公式サイト、2026-12-18確認）','c-49w6cv':'お子様連れOK（20時まで）・子連れは店内席（2026-12-18確認）','c-n0wx6e':'お子様連れOK・店内禁煙（2026-12-18確認）','c-2iq0qe':'お子様連れOK（1階禁煙席のみ・2階利用不可）（2026-12-18確認）','c-5w5ysg':'お子様連れOK・座敷あり（2026-12-18確認）','c-2xh4z9':'小さすぎなければ入れる（運営者確認、2026-12-18。乳幼児可とは断定しません）','c-da2pkh':'お子様連れ歓迎・子連れは店内席（2026-12-18確認）','c-b89a6r':'お子様連れOK・全席禁煙と掲載（2026-12-18確認）'};
 const payments={cash:['現金','Cash'],card:['カード','Card'],qr:['QR決済','QR payment'],electronic:['電子マネー','E-money']};
 const cats={izakaya:['居酒屋','Izakaya'],restaurant:['飲食店','Restaurant'],bar:['バー','Bar']};
 const label=x=>x?x[lang==='ja'?0:1]:tr('未確認','Unconfirmed');
@@ -351,7 +352,7 @@ function renderDetail(){
   for(const[title,value]of vals){const b=element('div');b.append(element('b',title),element('span',value));d.append(b)}
   if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.children[1],h.ja,vals[1][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
   if(x.foodLastOrder){const lo=x.foodLastOrder,b=d.children[1];b.append(element('small',tr('料理の注文締切：','Food last order: ')+(lang==='en'?lo.en:lo.ja),'hour-date'));if(lo.url&&lo.url!==h?.url){const link=externalLink(lo.url,'料理の注文締切の出典','Food last order source');if(link){link.className='hour-source';b.append(link)}}}
-  addSource(d.children[1],h,'営業時間の出典：','Hours source: ');
+  if(FAMILY[x.reviewKey]){const fb=element('div');fb.append(element('b',tr('家族連れ','With family')),element('span',FAMILY[x.reviewKey]));d.append(fb)}addSource(d.children[1],h,'営業時間の出典：','Hours source: ');
   if(h?.altUrl){const alt=externalLink(h.altUrl,h.altJa,h.altEn);if(alt){alt.className='hour-source';d.children[1].append(alt)}}
   if(h&&hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)))d.children[1].append(element('small',tr('営業時間の出典は更新から3年超。来店前に要確認。','Hours source is over three years old; confirm before visiting.'),'hour-date'));
   addSource(d.children[3],si,'喫煙情報の出典：','Smoking source: ');

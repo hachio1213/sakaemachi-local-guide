@@ -1553,3 +1553,32 @@ header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wid
 }
 #cards,#candidateCards{margin-inline:auto}
 #candidateCount{text-align:center}
+
+/* 2026-12-18 display fix bundle */
+.top{background:#000}
+.sticky-bar{background:#000}
+h2::after{margin-inline:0}
+.ohayou-card{background:var(--grey-900,#141414);border:1px solid var(--gold,#c9973f);border-radius:14px;padding:16px 18px;margin:6px 0 18px;text-align:center}
+.ohayou-card h2{color:var(--paper,#f4f1ea)} .ohayou-card h2::after{margin-inline:auto}
+.ohayou-card p{color:var(--grey-200,#d9d9d9)} .ohayou-card a{color:var(--gold-2,#e8c98f)}
+.ohayou-label{color:var(--gold-2,#e8c98f);font-weight:700}
+main .quick table{background:var(--grey-900,#141414)}
+main .quick thead th{background:var(--grey-800,#222);color:var(--paper,#f4f1ea)}
+main .quick th,main .quick td{border-color:var(--grey-700,#444);color:var(--grey-200,#d9d9d9)}
+main .quick table a{background:none;box-shadow:none;color:var(--gold-2,#e8c98f);min-height:44px;padding:6px 2px}
+button{background:var(--grey-900,#141414);color:var(--paper,#f4f1ea)}
+#photoForm button[type="submit"]{background:var(--red,#a8321f);color:#fff;width:100%;min-height:58px}
+.filters .open-only-label{color:var(--paper,#f4f1ea)}
+.open-only-label:has(input:checked){outline:2px solid var(--gold,#c9973f)}
+.filter-options .pay-field select#pay{min-height:52px;font-size:16px;font-weight:400}
+.details dt,.details>div>span:first-child{color:#c9b8a8}
+footer{text-align:center} footer nav{justify-content:center}
+footer .guide-footer-info{text-align:center}
+#detail h1,#detail .badges,#detail .check-note{text-align:center}
+#detail .details>div{text-align:center;justify-items:center}
+@media(max-width:360px){.venue-actions{font-size:11px;gap:4px}.venue-actions a,.venue-actions button{padding-inline:4px;font-size:11px}}
+input[type="search"]{font-size:16px}
+.hour-source,.venue-proof a{min-height:44px;display:inline-flex;align-items:center}
+.popular-search button[aria-pressed="true"]{background:var(--red,#a8321f);color:#fff}
+.active-conditions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.active-conditions span{border:1px solid var(--gold,#c9973f);border-radius:999px;padding:4px 10px;color:var(--paper,#f4f1ea)}
