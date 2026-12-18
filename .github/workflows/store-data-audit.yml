@@ -73,7 +73,7 @@ jobs:
               ('c-1xwu514', 'missing paymentInfo'),     # 丸栄ホール
               ('c-e05pjc', 'missing paymentInfo'),      # 小料理酒場楽
               ('c-rojiura-sakaba-kichi', 'missing paymentInfo'),  # 路地裏酒場 KICHI
-              ('c-takusui', 'missing paymentInfo),     # 拓水
+              ('c-takusui', 'missing paymentInfo'),     # 拓水
               ('c-tenbagel', 'missing smokingInfo'),    # 点-TEN- 抹茶とベーグルのカフェ
               ('c-ohirugara', 'missing smokingInfo'),   # お昼の柄
               ('c-royalmm', 'missing smokingInfo'),     # ロイヤルミャンマー
