@@ -1531,3 +1531,25 @@ header .visit-links .visit-link.visit-link-family{background:linear-gradient(135
 header .visit-links .visit-link.visit-link-wide{grid-column:span 2}
 header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-family{grid-column:auto}
 header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:1/-1}
+
+/* Payment filter width + centred results (2026-12-18 user report:
+   「条件検索で支払い方法の欄が細すぎる。現金のみ・カード可・QRも可
+   で分けて。出てきた店舗情報が左に寄ってるから中央に揃える」).
+   Payment field now spans the full filter-panel width (it shared a
+   half column with smoking on desktop) with a taller, larger select.
+   Root cause of the left-shifted results: the 68px right gutter
+   reserved for the back-to-top button pushed every card left of the
+   screen centre (card centre 153.5px on a 375px screen). Remove the
+   gutter so cards centre on the viewport; the round back-to-top
+   button may overlay the card edge while scrolling, which is the
+   accepted trade-off for a centred list. */
+.filter-options .pay-field{grid-column:1/-1}
+.filter-options .pay-field select#pay{
+  width:100%;min-height:64px;font-size:18px;font-weight:800;
+  text-align:center;padding-inline:16px}
+@media(max-width:1240px){
+  body:has(#backToTop) #cards,
+  body:has(#backToTop) #candidateCards{padding-right:0}
+}
+#cards,#candidateCards{margin-inline:auto}
+#candidateCount{text-align:center}
