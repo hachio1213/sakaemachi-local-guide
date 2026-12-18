@@ -64,24 +64,22 @@ jobs:
               elif si.get('kind') in ('conflict', 'tentative'):
                   unconfirmed.append((name, 'smokingInfo ' + si['kind'] + ' (unconfirmed)'))
 
-          # 既知の未確認12店の許容リスト（reviewKey, issue）。
+          # 既知の未確認11店の許容リスト（reviewKey, issue）。
           # 解消したら必ずこのリストからも削除する。リスト外の新規欠損・
           # 未確認、重複、解消済みなのに残った許容項目はFailさせる。
           allowed_missing = {
               ('c-1v19hk', 'missing paymentInfo'),      # 大衆酒場 よりあい
-              ('c-t02a39', 'missing paymentInfo'),      # MOON HOP
               ('c-lexp4d', 'missing paymentInfo'),      # ウラ酔醒
               ('c-1xwu514', 'missing paymentInfo'),     # 丸栄ホール
               ('c-e05pjc', 'missing paymentInfo'),      # 小料理酒場楽
               ('c-rojiura-sakaba-kichi', 'missing paymentInfo'),  # 路地裏酒場 KICHI
-              ('c-takusui', 'missing paymentInfo'),     # 拓水
+              ('c-takusui', 'missing paymentInfo),     # 拓水
               ('c-tenbagel', 'missing smokingInfo'),    # 点-TEN- 抹茶とベーグルのカフェ
               ('c-ohirugara', 'missing smokingInfo'),   # お昼の柄
               ('c-royalmm', 'missing smokingInfo'),     # ロイヤルミャンマー
           }
           allowed_unconfirmed = {
               ('c-1v19hk', 'paymentInfo missing'),
-              ('c-t02a39', 'paymentInfo missing'),
               ('c-lexp4d', 'paymentInfo missing'),
               ('c-1xwu514', 'paymentInfo missing'),
               ('c-e05pjc', 'paymentInfo missing'),
