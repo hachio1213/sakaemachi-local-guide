@@ -151,13 +151,51 @@
     return errors;
   }
 
+  /*
+   * 暫定例外公開の条件を、登録時検証（validateItem）とは独立に表示側でも
+   * 防御的に検証する。データが検証を経ずに混入しても、条件を満たさない
+   * 暫定情報は一覧・詳細・アーカイブのいずれにも表示しない。
+   * 期限切れ判定は含めない（アーカイブ表示可否にも使うため）。
+   */
+  function provisionalConditionsMet(item) {
+    if (!isPlainObject(item) || item.verification_status !== 'provisional') return false;
+    // 公式発表の出典（出典種別・名称・https URL・確認日時）が揃っていること
+    if (OFFICIAL_SOURCES.indexOf(item.source_type) === -1) return false;
+    if (typeof item.source_name !== 'string' || !item.source_name.trim()) return false;
+    if (typeof item.source_url !== 'string' || !/^https:\/\//.test(item.source_url)) return false;
+    if (!parseDate(item.checked_at)) return false;
+    // 対象種別が許可リスト内・緊急情報であること
+    if (PROVISIONAL_TYPES.indexOf(item.type) === -1) return false;
+    if (item.emergency !== true) return false;
+    // 配信先はサイトのみ（Instagram・LINE不可）
+    if (!Array.isArray(item.channels) || item.channels.length !== 1 || item.channels[0] !== 'site') return false;
+    // 承認者・承認日時・承認対象の情報IDが記録されていること
+    var ap = item.approval;
+    if (!isPlainObject(ap) || typeof ap.approver !== 'string' || !ap.approver.trim() ||
+        !parseDate(ap.approved_at) || ap.item_id !== item.id) return false;
+    // 掲載期間自体が開始から72時間以内であること
+    var from = parseDate(item.publish_from), until = parseDate(item.publish_until);
+    if (!from || !until || until.getTime() <= from.getTime()) return false;
+    if (until.getTime() - from.getTime() > PROVISIONAL_MAX_MS) return false;
+    return true;
+  }
+
+  // サイト表示の共通条件: 配信先に site を含み、確認状態が表示可能であること
+  function siteDisplayable(item) {
+    if (!isPlainObject(item) || item.deleted_at) return false;
+    if (!Array.isArray(item.channels) || item.channels.indexOf('site') === -1) return false;
+    if (item.verification_status === 'verified') return true;
+    if (item.verification_status === 'provisional') return provisionalConditionsMet(item);
+    return false; // 要確認・不正な確認状態は表示しない
+  }
+
   // 公開可否（期限切れ・取り下げ・要確認は表示しない。72時間経過で自動非公開）
   function isVisible(item, now) {
     var t = (now || new Date()).getTime();
-    if (!isPlainObject(item) || item.status !== 'published' || item.deleted_at) return false;
-    if (item.verification_status === 'unverified') return false;
+    if (!siteDisplayable(item) || item.status !== 'published') return false;
     var from = parseDate(item.publish_from), until = parseDate(item.publish_until);
     if (!from || !until) return false;
+    if (item.verification_status === 'provisional' && t - from.getTime() >= PROVISIONAL_MAX_MS) return false;
     return from.getTime() <= t && t < until.getTime();
   }
 
@@ -168,7 +206,8 @@
   function archivedItems(items, now) {
     var t = (now || new Date()).getTime();
     return (items || []).filter(function (i) {
-      if (!isPlainObject(i) || i.deleted_at || i.verification_status === 'unverified') return false;
+      // 未承認の暫定情報・site配信でない情報はアーカイブにも表示しない
+      if (!siteDisplayable(i)) return false;
       if (i.status === 'archived' || i.status === 'corrected') return true;
       var until = parseDate(i.publish_until);
       return i.status === 'published' && until && until.getTime() <= t;
@@ -263,6 +302,7 @@
     LINE_REVIEW_THRESHOLD_PER_MONTH: LINE_REVIEW_THRESHOLD_PER_MONTH,
     LINE_PAID_PLAN_NOTE: LINE_PAID_PLAN_NOTE,
     validateItem: validateItem, validateAll: validateAll,
+    provisionalConditionsMet: provisionalConditionsMet,
     isVisible: isVisible, visibleItems: visibleItems, archivedItems: archivedItems,
     findDuplicates: findDuplicates, requestExtension: requestExtension,
     lineQuotaCheck: lineQuotaCheck

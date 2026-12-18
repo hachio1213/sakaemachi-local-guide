@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const core = require('../news-core.js');
+import { generateAssets } from './generate-news-assets.mjs';
 
 const NOW = new Date('2026-12-18T12:00:00+09:00');
 let passed = 0;
@@ -114,6 +115,57 @@ check('10. LINE無料枠の上限・見直し基準・超過時自動配信な�
   assert.equal(core.lineQuotaCheck(50, 4).allowed, true);        // 200通: 上限ちょうど
   assert.equal(core.lineQuotaCheck(50, 5).allowed, false);       // 250通: 超過予測→自動配信しない
   assert.equal(core.lineQuotaCheck(-1, 1).allowed, false);
+});
+
+// --- 2026-12-18 第三者監査（PR #118）追加テスト ---
+check('11. 承認記録のない暫定情報は表示されない', () => {
+  assert.equal(core.isVisible(provisional({ approval: undefined }), NOW), false);
+  assert.equal(core.isVisible(provisional({ approval: { approver: 'owner', approved_at: '2026-12-18T10:30:00+09:00', item_id: 'other-id' } }), NOW), false);
+  assert.equal(core.visibleItems([provisional({ approval: undefined })], NOW).length, 0);
+});
+check('12. 公式発表でない暫定情報は表示されない', () => {
+  assert.equal(core.isVisible(provisional({ source_type: 'third-party' }), NOW), false);
+  assert.equal(core.isVisible(provisional({ source_type: 'multiple-sources' }), NOW), false);
+  assert.equal(core.isVisible(provisional({ source_url: '' }), NOW), false);
+  assert.equal(core.isVisible(provisional({ emergency: false }), NOW), false);
+  assert.equal(core.isVisible(provisional({ type: 'new-listing' }), NOW), false);
+});
+check('13. 72時間を超えた暫定情報は表示されない', () => {
+  // 期限が72時間を超えて設定された暫定情報は、期間内でも表示しない
+  const over = provisional({ publish_until: '2026-12-25T11:00:00+09:00' });
+  assert.equal(core.isVisible(over, NOW), false);
+  assert.equal(core.isVisible(over, new Date('2026-12-21T12:00:00+09:00')), false); // 開始から73時間後
+});
+check('14. siteが配信先にない情報は表示されない', () => {
+  assert.equal(core.isVisible(base({ channels: ['instagram'] }), NOW), false);
+  assert.equal(core.isVisible(base({ channels: ['line'] }), NOW), false);
+  assert.equal(core.isVisible(base({ channels: ['instagram', 'line'] }), NOW), false);
+  assert.equal(core.isVisible(provisional({ channels: ['site', 'instagram'] }), NOW), false);
+  assert.equal(core.visibleItems([base({ channels: ['instagram'] })], NOW).length, 0);
+});
+check('15. 未承認の暫定情報がアーカイブにも表示されない', () => {
+  const after = new Date('2026-12-22T12:00:00+09:00');
+  assert.equal(core.archivedItems([provisional({ approval: undefined })], after).length, 0);
+  assert.equal(core.archivedItems([provisional({ approval: undefined, status: 'archived' })], NOW).length, 0);
+  assert.equal(core.archivedItems([provisional({ source_type: 'third-party', status: 'corrected' })], NOW).length, 0);
+  assert.equal(core.archivedItems([base({ channels: ['line'], status: 'archived' })], NOW).length, 0);
+  // 承認済み暫定情報の期限切れはアーカイブに残る（既存テスト5と整合）
+  assert.equal(core.archivedItems([provisional()], after).length, 1);
+});
+check('16. LINE無料枠超過時でもInstagram文案は生成できる', () => {
+  const r = generateAssets(base(), 50, 5); // 見込み250通 > 上限200通
+  assert.deepEqual(r.errors, []);
+  assert.ok(r.instagram && r.instagram.includes('テストイベント'));
+});
+check('17. LINE無料枠超過時はLINE文案のみ生成されない', () => {
+  const over = generateAssets(base(), 50, 5);
+  assert.equal(over.line, null);
+  assert.ok(over.warnings.some((w) => w.includes('LINE無料枠')));
+  const review = generateAssets(base(), 40, 4); // 160通: 見直し警告つきで生成
+  assert.ok(review.line);
+  assert.ok(review.warnings.some((w) => w.includes('見直し開始基準')));
+  const ok = generateAssets(base(), 10, 1);
+  assert.ok(ok.instagram && ok.line);
 });
 
 console.log('\n全 ' + passed + ' テスト合格');
