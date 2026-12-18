@@ -959,7 +959,7 @@ function candidateOf(x){return CANDIDATES.find(y=>(x.reviewKey&&y.reviewKey===x.
 function featureMatches(x,value){const c=candidateOf(x);if(value==='online')return !!reservationInfoOf(x);if(value==='family')return FAMILY_CONFIRMED.has(c.reviewKey);if(value==='family-check')return FAMILY_CHECK.has(c.reviewKey);if(value==='senbero')return !!c.senberoInfo;const d=candidateDaytime(c)||verifiedDaytime(x);return value==='morning'?!!d?.morning:!!d?.lunch}
 function reservationInfoOf(x){if(x.reservationInfo?.url)return x.reservationInfo;const c=CANDIDATES.find(y=>(x.reviewKey&&y.reviewKey===x.reviewKey)||normalizedName(y.name)===normalizedName(x.name));return c?.reservationInfo?.url?c.reservationInfo:null}
 const SMOKE_OPTIONS=[['no','禁煙','Non-smoking'],['mixed','分煙・条件付き','Separate areas / restrictions'],['heated','加熱式限定','Heated tobacco only'],['electronic_only','電子タバコのみ','E-cigarettes only'],['yes','喫煙可','Smoking allowed'],['unknown','喫煙未確認','Smoking unconfirmed']];
-const PAY_OPTIONS=[['cash-only','現金のみ','Cash only'],['card','カード可','Card OK'],['qr','QRも可','QR OK'],['electronic','電子マネー可','E-money OK'],['cash-provisional','決済未確認','Payment unconfirmed']];
+const PAY_OPTIONS=[['cash-only','現金のみ','Cash only'],['card','カード可','Card OK'],['qr','QR可','QR OK'],['electronic','電子マネー可','E-money OK']];
 const STYLE_IDS=['standing','dining-bar','wine-bar','sake-bar','karaoke-bar'];
 function typeOptions(){return [['izakaya','居酒屋','Izakaya'],['bar','バー','Bar'],['restaurant','飲食店','Restaurant'],...STYLE_IDS.map(id=>[id,GENRE_FILTERS.get(id).ja,GENRE_FILTERS.get(id).en])]}
 function cuisineOptions(){return GENRE_GROUPS.slice(1).flatMap(([gJa,gEn,items])=>items.map(([id,ja,en])=>[id,ja,en,gJa,gEn]))}
