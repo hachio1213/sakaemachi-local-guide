@@ -39,9 +39,22 @@
     shop_id: function (v) { return SHOP_ID_RE.test(v); },
     from: function (v) { return ['direct', 'external', 'home', 'feature', 'site'].indexOf(v) !== -1; },
     provider: function (v) { return ['hotpepper', 'tabelog', 'gnavi', 'ebica', 'line', 'instagram', 'official'].indexOf(v) !== -1; },
-    feature_id: function (v) { return /^[a-z-]+$/.test(v); },
+    /* feature_idは実際に使う特集9種の固定値だけを許可する */
+    feature_id: function (v) {
+      return ['morning-lunch', 'family', 'ohayou-market', 'year-end',
+              'rapport', 'sunday-night', 'late-dinner', 'budget-payment',
+              'senbero'].indexOf(v) !== -1;
+    },
     result_band: function (v) { return ['0', '1-5', '6-20', '21+'].indexOf(v) !== -1; },
-    filter_types: function (v) { return /^[a-z,]+$/.test(v); },
+    /* filter_typesは実際に使う種別だけを許可する。noneは単独の場合のみ */
+    filter_types: function (v) {
+      var allowed = ['smoke', 'pay', 'type', 'reserve', 'cuisine', 'open', 'none'];
+      var parts = v.split(',');
+      if (parts.length > 1 && parts.indexOf('none') !== -1) return false;
+      return parts.every(function (part, i) {
+        return allowed.indexOf(part) !== -1 && parts.indexOf(part) === i;
+      });
+    },
     form_type: function (v) { return ['listing', 'photo', 'review'].indexOf(v) !== -1; },
     link_type: function (v) { return ['menu', 'source', 'official', 'other', 'guide_instagram'].indexOf(v) !== -1; }
   };
