@@ -1582,3 +1582,50 @@ input[type="search"]{font-size:16px}
 .popular-search button[aria-pressed="true"]{background:var(--red,#a8321f);color:#fff}
 .active-conditions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 .active-conditions span{border:1px solid var(--gold,#c9973f);border-radius:999px;padding:4px 10px;color:var(--paper,#f4f1ea)}
+
+/* Improvement bundle 2026-12-18 evening: removable active-filter chips,
+   payment badges, and shorter shop cards (no information removed). */
+.active-conditions button.active-condition-chip{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;max-width:100%;padding:8px 14px;border-radius:999px;
+  border:1.5px solid var(--gold,#c9973f);background:var(--grey-900,#171717);
+  color:var(--paper,#f4f1ea);font:inherit;font-size:14px;font-weight:800;
+  cursor:pointer;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.active-conditions button.active-condition-chip:hover{color:var(--gold-2,#f0d49a)}
+.active-filter-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.pay-badge{display:inline-block;vertical-align:baseline;margin-right:2px;
+  padding:1px 9px;border-radius:999px;font-size:12px;font-weight:850;
+  line-height:1.5;white-space:nowrap}
+.pay-badge.pay-cash{border:1.5px solid var(--gold,#c9973f);
+  background:rgba(201,151,63,.16);color:var(--gold-2,#f0d49a)}
+.pay-badge.pay-unconfirmed{border:1.5px dashed var(--grey-400,#9a9a9a);
+  background:transparent;color:#c9c9c9}
+/* Card compression: same fields, tighter spacing only. Banner keeps its
+   genre label; photo banners keep their height. */
+body #cards .card,body #candidateCards .card,
+body.compact-initial #cards .card,body.compact-initial #candidateCards .card{
+  padding:12px 16px}
+body #cards .venue-banner,body #candidateCards .venue-banner{
+  min-height:44px;padding:8px 12px;margin-bottom:6px}
+body #cards .venue-banner-photo,body #candidateCards .venue-banner-photo{
+  min-height:132px}
+body #cards .card h3,body #candidateCards .card h3{
+  font-size:22px;line-height:1.25}
+body #cards .daytime-badges,body #candidateCards .daytime-badges{
+  min-height:22px;margin:2px auto}
+body #cards .details>div,body #candidateCards .details>div,
+body.compact-initial #cards .details>div,
+body.compact-initial #candidateCards .details>div{padding:4px 8px}
+body #cards .details b,body #candidateCards .details b{margin-bottom:0}
+body #cards .details>div>span,body #candidateCards .details>div>span{
+  line-height:1.45}
+body #cards .venue-actions,body #candidateCards .venue-actions{margin-top:6px}
+body #cards .venue-actions a,body #candidateCards .venue-actions a,
+body #cards .venue-actions button,body #candidateCards .venue-actions button{
+  min-height:44px}
+body #cards .venue-proof,body #candidateCards .venue-proof{margin-top:2px}
+@media(max-width:640px){
+  body #cards .card,body #candidateCards .card,
+  body.compact-initial #cards .card,body.compact-initial #candidateCards .card{
+    padding:12px 16px}
+}
