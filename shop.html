@@ -55,6 +55,8 @@ h2{font-size:17px;margin:22px 0 8px}
 .actions a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:10px;font-weight:800;text-decoration:none;font-size:15px}
 .actions .map-btn{background:var(--red);color:#fff}
 .actions .guide-btn{border:1px solid var(--line);background:#fff;color:var(--red)}
+.actions .reservation-btn{background:#1a1a1a;color:#e8c87a;border:1px solid #c9a45c}
+.reservation-note{font-size:12px;color:var(--muted);margin-top:8px}
 .not-found{text-align:center;padding:36px 10px}
 .sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fffdf8f2;backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px clamp(14px,4vw,28px) calc(10px + env(safe-area-inset-bottom))}
 .sticky-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
@@ -72,7 +74,7 @@ footer a{color:var(--accent)}
 .shop-map-credit{font-size:11px;color:var(--muted);margin:2px 0 0}
 .shop-map-credit a{color:var(--link)}
 @media (max-width:420px){.details>div{grid-template-columns:5.4em minmax(0,1fr)}}
-</style><link rel="stylesheet" href="design.css?v=20261218-31"></head>
+</style><link rel="stylesheet" href="design.css?v=20261218-32"></head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="/">SAKAEMACHI <span>LOCAL GUIDE</span></a>
@@ -408,6 +410,8 @@ function renderDetail(){
   box.append(mapSec);
   const mapUrl=/^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+$/.test(x.googleMapsUrl||'')?x.googleMapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+' '+x.address);
   const actions=element('div','','actions');
+  const ri=x.reservationInfo;
+  if(ri&&ri.url&&ri.url.startsWith('https://')){const r=element('a',tr('ネット予約（'+ri.siteJa+'）↗','Book online ('+(ri.siteEn||ri.siteJa)+') ↗'),'reservation-btn');r.href=ri.url;r.target='_blank';r.rel='noopener noreferrer';r.setAttribute('aria-label',x.name+' '+tr('ネット予約（'+ri.siteJa+'・外部サイト）','Book online ('+(ri.siteEn||ri.siteJa)+', external site)'));actions.append(r)}
   const map=element('a',tr('Googleマップで開く','Open in Google Maps'),'map-btn');map.href=mapUrl;map.target='_blank';map.rel='noopener noreferrer';actions.append(map);
   if(Object.hasOwn(SHOP_GUIDE_PAGES,x.name)){const g=element('a',tr('店舗別ガイドも見る','See the venue guide page'),'guide-btn');g.href=SHOP_GUIDE_PAGES[x.name];actions.append(g)}
   const shareUrl='https://sakaemachi-local-guide.pages.dev/shop?id='+encodeURIComponent(x.reviewKey||'');
@@ -427,6 +431,7 @@ function renderDetail(){
   };
   actions.append(share);
   box.append(actions,shareStatus);
+  if(ri&&ri.url)box.append(element('p',tr('ネット予約の受付状況は予約サイトでご確認ください（'+ri.siteJa+'・2026-12-18確認）。','Check current availability on the booking site ('+(ri.siteEn||ri.siteJa)+', checked 2026-12-18).'),'reservation-note'));
   $('stickyMap').href='#map';$('stickyMap').removeAttribute('target');$('stickyBar').hidden=false;document.body.style.paddingBottom='';
   const links=element('div','','source-links');
   if(x.instagram&&x.instagram!==o?.url)links.append(externalLink(x.instagram,x.name==='ウラ酔醒'?'Instagram投稿':'Instagram（店舗案内リンク）',x.name==='ウラ酔醒'?'Instagram post':'Instagram (listed account)'));
