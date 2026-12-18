@@ -1701,3 +1701,12 @@ header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wid
 /* 2026-12-18 reservation: quick filters now 4 chips */
 .popular-search{grid-template-columns:auto repeat(4,minmax(0,1fr))}
 @media(max-width:480px){.popular-search{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 2026-12-18 minor fix: 320px search placeholder must not clip */
+.hero .query-search #q{min-width:0}
+@media(max-width:360px){
+  .hero .query-search{gap:8px}
+  .hero .query-search #q{padding-inline:12px}
+  .hero .query-search #q::placeholder{font-size:13px;letter-spacing:0}
+  .hero .query-search-button{padding:0 14px}
+}
