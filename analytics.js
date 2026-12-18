@@ -1,19 +1,27 @@
 /* 栄町ローカルガイド アクセス解析（Umami Cloud）
-   方針: 個人を特定できる情報・検索文字列・フォーム本文は送らない。
+   方針: 氏名・連絡先・検索文字列・フォーム本文等の自由入力は送らない。
    送るのは店舗ID・種別・結果件数帯のみ。解析が失敗しても表示・検索を壊さない。 */
 (function () {
   'use strict';
 
   var SHOP_ID_RE = /^c-[a-z0-9-]+$/;
-  var UTM_RE = /^[A-Za-z0-9_-]{1,64}$/;
+  /* UTMは固定値の許可リスト方式。リスト外の値（個人情報が混入した
+     可能性のある任意値を含む）は送信前に落とす。新しい流入施策で
+     UTMを使う場合は、ここへ固定値を追加してからリンクを配布する。 */
+  var UTM_ALLOWED = {
+    utm_source: ['instagram', 'google', 'line', 'qr'],
+    utm_medium: ['profile', 'story', 'reel', 'post', 'social', 'qr', 'referral'],
+    utm_campaign: ['sakaemachi-guide', 'ohayou-market', 'year-end-2026',
+                   'family', 'senbero', 'morning-lunch', 'late-dinner']
+  };
 
   function scrubUrl(value, keepShopId) {
     if (typeof value !== 'string' || !value) return value;
     var url = new URL(value, location.origin);
     var kept = new URLSearchParams();
-    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (key) {
+    Object.keys(UTM_ALLOWED).forEach(function (key) {
       var v = url.searchParams.get(key);
-      if (v && UTM_RE.test(v)) kept.set(key, v);
+      if (v && UTM_ALLOWED[key].indexOf(v) !== -1) kept.set(key, v);
     });
     if (keepShopId && (url.pathname === '/shop' || url.pathname === '/shop.html')) {
       var id = url.searchParams.get('id');
@@ -25,19 +33,53 @@
   }
 
   /* Umamiの送信前スクラブ。例外時は送信自体を中止する（素通ししない）。 */
+  /* カスタムイベントのプロパティ許可リスト。キーと値の形が合わない
+     ものは落とす（自由入力・個人情報の混入防止）。 */
+  var PROP_RULES = {
+    shop_id: function (v) { return SHOP_ID_RE.test(v); },
+    from: function (v) { return ['direct', 'external', 'home', 'feature', 'site'].indexOf(v) !== -1; },
+    provider: function (v) { return ['hotpepper', 'tabelog', 'gnavi', 'ebica', 'line', 'instagram', 'official'].indexOf(v) !== -1; },
+    feature_id: function (v) { return /^[a-z-]+$/.test(v); },
+    result_band: function (v) { return ['0', '1-5', '6-20', '21+'].indexOf(v) !== -1; },
+    filter_types: function (v) { return /^[a-z,]+$/.test(v); },
+    form_type: function (v) { return ['listing', 'photo', 'review'].indexOf(v) !== -1; },
+    link_type: function (v) { return ['menu', 'source', 'official', 'other', 'guide_instagram'].indexOf(v) !== -1; }
+  };
+  var EVENT_NAMES = ['shop_detail_view', 'map_tap', 'reserve_tap',
+    'instagram_tap', 'phone_tap', 'feature_tap', 'search_submit',
+    'search_zero', 'filter_apply', 'form_view', 'form_submit', 'outbound_tap'];
+
   window.__sakaemachiUmamiBeforeSend = function (type, payload) {
     try {
       if (!payload || typeof payload !== 'object') return false;
+      if (type === 'identify') return false; /* Distinct IDは使わない */
+      if (payload.name && EVENT_NAMES.indexOf(payload.name) === -1) return false;
       if (payload.url) payload.url = scrubUrl(payload.url, true);
       if (payload.referrer) payload.referrer = scrubUrl(payload.referrer, false);
+      if (payload.data && typeof payload.data === 'object') {
+        var clean = {};
+        Object.keys(payload.data).forEach(function (key) {
+          var v = payload.data[key];
+          if (typeof v === 'string' && PROP_RULES[key] && PROP_RULES[key](v)) {
+            clean[key] = v;
+          }
+        });
+        payload.data = clean;
+      }
       return payload;
     } catch (e) {
       return false;
     }
   };
 
+  var lastSent = {};
   function track(name, props) {
     try {
+      /* 同一イベント・同一プロパティの1秒以内の重複発火を防ぐ */
+      var key = name + '|' + JSON.stringify(props || {});
+      var now = Date.now();
+      if (lastSent[key] && now - lastSent[key] < 1000) return;
+      lastSent[key] = now;
       if (window.umami && typeof window.umami.track === 'function') {
         window.umami.track(name, props || {});
       }
