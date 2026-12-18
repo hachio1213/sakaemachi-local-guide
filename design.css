@@ -1511,3 +1511,12 @@ body:has(#filterPanel[open]){overflow:hidden}
 }
 #filterPanel[open]::details-content{
   display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+
+/* 320px header: brand + language buttons must not clip (2026-12-18 QA) */
+@media(max-width:360px){
+  .top{gap:8px}
+  .brand{font-size:10px;letter-spacing:0;gap:5px}
+  .brand-icon{width:22px;height:22px}
+  .lang{gap:4px;flex:none}
+  .lang button{min-width:44px;min-height:44px;padding:8px 6px;font-size:12px}
+}
