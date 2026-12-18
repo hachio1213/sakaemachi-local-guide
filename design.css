@@ -1697,3 +1697,7 @@ header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wid
 .check-row{font-size:13px;padding:6px 8px;gap:6px;min-height:44px}
 .check-mark{width:20px;height:20px;font-size:14px}
 .check-count{font-size:11px}
+
+/* 2026-12-18 reservation: quick filters now 4 chips */
+.popular-search{grid-template-columns:auto repeat(4,minmax(0,1fr))}
+@media(max-width:480px){.popular-search{grid-template-columns:repeat(2,minmax(0,1fr))}}
