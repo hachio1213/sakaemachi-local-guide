@@ -1,8 +1,15 @@
 /* 栄町ローカルガイド アクセス解析（Umami Cloud）
    方針: 氏名・連絡先・検索文字列・フォーム本文等の自由入力は送らない。
-   送るのは店舗ID・種別・結果件数帯のみ。解析が失敗しても表示・検索を壊さない。 */
+   送るのは店舗ID・種別・結果件数帯のみ。解析が失敗しても表示・検索を壊さない。
+   承認分離: 計測は無効がデフォルト。無効時はUmami外部スクリプト自体を
+   読み込まず、イベントはキューせず破棄する（開始前に外部通信を発生させない）。
+   有効化は管理者の別途承認による最小PRで下の定数をtrueへ切り替える。 */
 (function () {
   'use strict';
+
+  var ANALYTICS_ENABLED = false;
+  var UMAMI_SCRIPT_SRC = 'https://cloud.umami.is/script.js';
+  var UMAMI_WEBSITE_ID = '34576a4c-1ca1-4a90-91ab-020212c6a10c';
 
   var SHOP_ID_RE = /^c-[a-z0-9-]+$/;
   /* UTMは固定値の許可リスト方式。リスト外の値（個人情報が混入した
@@ -86,16 +93,55 @@
   };
 
   var lastSent = {};
+  var pendingEvents = [];
+  var umamiReady = false;
   function track(name, props) {
     try {
+      /* 無効時はキューせず破棄する（後から遡って送信しない） */
+      if (!ANALYTICS_ENABLED) return;
       /* 同一イベント・同一プロパティの1秒以内の重複発火を防ぐ */
       var key = name + '|' + JSON.stringify(props || {});
       var now = Date.now();
       if (lastSent[key] && now - lastSent[key] < 1000) return;
       lastSent[key] = now;
-      if (window.umami && typeof window.umami.track === 'function') {
+      if (umamiReady && window.umami && typeof window.umami.track === 'function') {
         window.umami.track(name, props || {});
+      } else if (pendingEvents.length < 20) {
+        /* 有効時のみ、外部スクリプト読込完了までメモリ内に保持する */
+        pendingEvents.push([name, props || {}]);
       }
+    } catch (e) { /* 解析失敗で操作を止めない */ }
+  }
+
+  var umamiScriptInserted = false;
+  function loadUmami() {
+    if (!ANALYTICS_ENABLED || umamiScriptInserted) return;
+    umamiScriptInserted = true;
+    try {
+      var script = document.createElement('script');
+      script.defer = true;
+      script.src = UMAMI_SCRIPT_SRC;
+      script.setAttribute('data-website-id', UMAMI_WEBSITE_ID);
+      script.setAttribute('data-domains', 'sakaemachi-local-guide.pages.dev');
+      script.setAttribute('data-exclude-hash', 'true');
+      script.setAttribute('data-do-not-track', 'true');
+      script.setAttribute('data-before-send', '__sakaemachiUmamiBeforeSend');
+      script.addEventListener('load', function () {
+        umamiReady = true;
+        var queued = pendingEvents;
+        pendingEvents = [];
+        queued.forEach(function (item) {
+          try {
+            if (window.umami && typeof window.umami.track === 'function') {
+              window.umami.track(item[0], item[1]);
+            }
+          } catch (e) { /* 解析失敗で操作を止めない */ }
+        });
+      });
+      script.addEventListener('error', function () {
+        pendingEvents = [];
+      });
+      document.head.appendChild(script);
     } catch (e) { /* 解析失敗で操作を止めない */ }
   }
 
@@ -204,6 +250,8 @@
   }
 
   function init() {
+    /* 有効時のみ外部スクリプトを挿入する（無効時は通信自体が発生しない） */
+    loadUmami();
     /* 店舗詳細表示（1回だけ） */
     var shopId = currentShopId();
     if (shopId && /\/shop(\.html)?$/.test(location.pathname)) {
