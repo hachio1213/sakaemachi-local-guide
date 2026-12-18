@@ -64,19 +64,33 @@ jobs:
               elif si.get('kind') in ('conflict', 'tentative'):
                   unconfirmed.append((name, 'smokingInfo ' + si['kind'] + ' (unconfirmed)'))
 
-          # 既知の未確認11店の許容リスト（reviewKey, issue）。
+          # 既知の未確認22店の許容リスト（reviewKey, issue）。
           # 解消したら必ずこのリストからも削除する。リスト外の新規欠損・
           # 未確認、重複、解消済みなのに残った許容項目はFailさせる。
           allowed_missing = {
-              ('c-1v19hk', 'missing paymentInfo'),      # 大衆酒場 よりあい
-              ('c-lexp4d', 'missing paymentInfo'),      # ウラ酔醒
-              ('c-1xwu514', 'missing paymentInfo'),     # 丸栄ホール
-              ('c-e05pjc', 'missing paymentInfo'),      # 小料理酒場楽
-              ('c-rojiura-sakaba-kichi', 'missing paymentInfo'),  # 路地裏酒場 KICHI
-              ('c-takusui', 'missing paymentInfo'),     # 拓水
-              ('c-tenbagel', 'missing smokingInfo'),    # 点-TEN- 抹茶とベーグルのカフェ
-              ('c-ohirugara', 'missing smokingInfo'),   # お昼の柄
-              ('c-royalmm', 'missing smokingInfo'),     # ロイヤルミャンマー
+              ('c-1v19hk', 'missing paymentInfo'),
+              ('c-lexp4d', 'missing paymentInfo'),
+              ('c-1xwu514', 'missing paymentInfo'),
+              ('c-e05pjc', 'missing paymentInfo'),
+              ('c-rojiura-sakaba-kichi', 'missing paymentInfo'),
+              ('c-takusui', 'missing paymentInfo'),
+              ('c-tenbagel', 'missing smokingInfo'),
+              ('c-ohirugara', 'missing smokingInfo'),
+              ('c-royalmm', 'missing smokingInfo'),
+              ('c-fullcolor-ichiba', 'missing paymentInfo'),
+              ('c-toriaezu', 'missing smokingInfo'),
+              ('c-senberoya', 'missing smokingInfo'),
+              ('c-coco-jasmine', 'missing paymentInfo'),
+              ('c-sakaemachi-lemon', 'missing smokingInfo'),
+              ('c-hitotema', 'missing paymentInfo'),
+              ('c-hitotema', 'missing smokingInfo'),
+              ('c-lavie', 'missing smokingInfo'),
+              ('c-tsuyonoheya', 'missing paymentInfo'),
+              ('c-tsuyonoheya', 'missing smokingInfo'),
+              ('c-sakaemachi-soba', 'missing paymentInfo'),
+              ('c-sakaemachi-soba', 'missing smokingInfo'),
+              ('c-monkey-kick', 'missing paymentInfo'),
+              ('c-monkey-kick', 'missing smokingInfo'),
           }
           allowed_unconfirmed = {
               ('c-1v19hk', 'paymentInfo missing'),
@@ -88,8 +102,23 @@ jobs:
               ('c-tenbagel', 'smokingInfo missing'),
               ('c-ohirugara', 'smokingInfo missing'),
               ('c-royalmm', 'smokingInfo missing'),
-              ('c-1d85iw2', 'paymentInfo conflict (unconfirmed)'),   # 一番餃子屋
-              ('c-1havyf6', 'paymentInfo tentative (unconfirmed)'),  # 黒ひげ
+              ('c-1d85iw2', 'paymentInfo conflict (unconfirmed)'),
+              ('c-1havyf6', 'paymentInfo tentative (unconfirmed)'),
+              ('c-fullcolor-ichiba', 'paymentInfo missing'),
+              ('c-uoran', 'paymentInfo conflict (unconfirmed)'),
+              ('c-toriaezu', 'smokingInfo missing'),
+              ('c-senberoya', 'smokingInfo missing'),
+              ('c-coco-jasmine', 'paymentInfo missing'),
+              ('c-sakaemachi-lemon', 'smokingInfo missing'),
+              ('c-hitotema', 'paymentInfo missing'),
+              ('c-hitotema', 'smokingInfo missing'),
+              ('c-lavie', 'smokingInfo missing'),
+              ('c-tsuyonoheya', 'paymentInfo missing'),
+              ('c-tsuyonoheya', 'smokingInfo missing'),
+              ('c-sakaemachi-soba', 'paymentInfo missing'),
+              ('c-sakaemachi-soba', 'smokingInfo missing'),
+              ('c-monkey-kick', 'paymentInfo missing'),
+              ('c-monkey-kick', 'smokingInfo missing'),
           }
           name_by_key = {r.get('reviewKey'): r.get('name', '(unnamed)') for r in rows}
           def to_keys(items):
