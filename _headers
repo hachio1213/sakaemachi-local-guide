@@ -4,3 +4,5 @@
   Content-Type: text/plain; charset=utf-8
 /design.css
   Cache-Control: public, max-age=0, must-revalidate
+/story-updates.js
+  Cache-Control: public, max-age=0, must-revalidate
