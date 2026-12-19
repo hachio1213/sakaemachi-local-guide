@@ -10,7 +10,7 @@ window.STORY_UPDATES = {
   "c-17ra7f2": {"checkedAt": "2026-12-19T21:46:41+09:00", "instagram": "https://www.instagram.com/aunya_sake/", "expiresAt": "2026-12-20T19:08:00+09:00"}, // 日本酒BAR あうん屋（公式 @aunya_sake で確認）
   "c-19ye1dr": {"checkedAt": "2026-12-19T21:46:41+09:00", "instagram": "https://www.instagram.com/hideya1997/", "expiresAt": "2026-12-20T11:38:00+09:00"}, // 喫酒 ヒデヤ（公式 @hideya1997 で確認）
   "c-1cp1yvr": {"checkedAt": "2026-12-19T21:46:51+09:00", "instagram": "https://www.instagram.com/suisei_okinawa/", "expiresAt": "2026-12-20T21:31:00+09:00"}, // 酔醒（公式 @suisei_okinawa で確認）
-  "c-1fv1m38": {"checkedAt": "2026-12-19T21:46:58+09:00", "expiresAt": "2026-12-20T01:59:00+09:00"}, // 鉄板酒場ますお（スタッフ個人 @kusakabe_17 で確認）・リンクなし
+  "c-1fv1m38": {"checkedAt": "2026-12-19T21:46:58+09:00", "expiresAt": "2026-12-20T01:59:00+09:00"}, // 鉄板酒場ますお（スタッフ個人で確認）・リンクなし
   "c-1havyf6": {"checkedAt": "2026-12-19T21:46:41+09:00", "instagram": "https://www.instagram.com/kurohige0501/", "expiresAt": "2026-12-20T20:23:00+09:00"}, // 黒ひげ（公式 @kurohige0501 で確認）
   "c-1jxhnkr": {"checkedAt": "2026-12-19T21:46:06+09:00", "instagram": "https://www.instagram.com/stand_touhachi/", "expiresAt": "2026-12-20T16:43:00+09:00"}, // スタンド藤八（公式 @stand_touhachi で確認）
   "c-1ljdc1j": {"checkedAt": "2026-12-19T21:46:06+09:00", "instagram": "https://www.instagram.com/michikusa_sakaemachi/", "expiresAt": "2026-12-20T11:44:00+09:00"}, // 栄町ミチクサ 立呑酒場（公式 @michikusa_sakaemachi で確認）
@@ -38,7 +38,7 @@ window.STORY_UPDATES = {
   "c-muraasobi": {"checkedAt": "2026-12-19T21:46:55+09:00", "instagram": "https://www.instagram.com/okinawaaguporkshabushabu/", "expiresAt": "2026-12-20T17:18:00+09:00"}, // 村遊び（公式 @okinawaaguporkshabushabu で確認）
   "c-ohirugara": {"checkedAt": "2026-12-19T21:46:51+09:00", "instagram": "https://www.instagram.com/ohirunogara_okinawa/", "expiresAt": "2026-12-20T10:46:00+09:00"}, // お昼の柄（公式 @ohirunogara_okinawa で確認）
   "c-spulyv": {"checkedAt": "2026-12-19T21:46:48+09:00", "instagram": "https://www.instagram.com/okinawa_soba_day/", "expiresAt": "2026-12-20T09:32:00+09:00"}, // 沖縄そば SOBA DAY（公式 @okinawa_soba_day で確認）
-  "c-sv5hms": {"checkedAt": "2026-12-19T21:46:58+09:00", "expiresAt": "2026-12-20T06:13:00+09:00"}, // 焼肉酒場 よなや（スタッフ個人 @yonamine.yuki で確認）・リンクなし
+  "c-sv5hms": {"checkedAt": "2026-12-19T21:46:58+09:00", "expiresAt": "2026-12-20T06:13:00+09:00"}, // 焼肉酒場 よなや（スタッフ個人で確認）・リンクなし
   "c-t02a39": {"checkedAt": "2026-12-19T21:46:06+09:00", "instagram": "https://www.instagram.com/hiro_moonhop/", "expiresAt": "2026-12-20T18:47:00+09:00"}, // MOON HOP（公式 @hiro_moonhop で確認）
   "c-tenbagel": {"checkedAt": "2026-12-19T21:46:51+09:00", "instagram": "https://www.instagram.com/ten.cafe.matcha/", "expiresAt": "2026-12-19T22:27:00+09:00"}, // 点-TEN- 抹茶とベーグルのカフェ（公式 @ten.cafe.matcha で確認）
   "c-tsuyonoheya": {"checkedAt": "2026-12-19T21:46:55+09:00", "instagram": "https://www.instagram.com/tsuyonoheya_karaoke_sakaemachi/", "expiresAt": "2026-12-20T19:46:00+09:00"}, // カラオケBARつよのへや（公式 @tsuyonoheya_karaoke_sakaemachi で確認）
