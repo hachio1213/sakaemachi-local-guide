@@ -731,9 +731,15 @@ function addVenueHoursLine(box,ja,regular,older=false){
  line.venueHours={week:venueHoursSchedule(ja,older),regular};
  setVenueHoursLine(line,new Date());
 }
+let lastRenderJstDay=null,lastFreshCount=null;
 function refreshVenueHours(){
  const now=new Date();
  document.querySelectorAll('.venue-hours-line').forEach(line=>setVenueHoursLine(line,now));
+ // 日付変更・バッジ失効を跨いだら一覧を再描画し、定休日判定とバッジ表示を更新する。
+ const jstDay=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric'}).format(now);
+ const freshCount=[...CANDIDATES].filter(x=>storyFresh(x)).length;
+ if(lastRenderJstDay===null){lastRenderJstDay=jstDay;lastFreshCount=freshCount;return}
+ if(jstDay!==lastRenderJstDay||freshCount!==lastFreshCount){lastRenderJstDay=jstDay;lastFreshCount=freshCount;preserveVisible=true;render()}
 }
 // Only match explicit genre descriptions; a dish in a price example does not define the venue.
 const GENRE_GROUPS = [
