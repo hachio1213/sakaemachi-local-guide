@@ -1748,3 +1748,24 @@ body:has(>.sticky-bar){padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 @media(max-width:640px){
   .sticky-bar{padding-inline:10px}
 }
+
+/* 2026-12-19 scene heading + card decoration separation (iPhone QA).
+   1) The "time & scene" heading was visually hidden by an inline style,
+      so cards appeared with no heading. It is now a visible section
+      heading (inline hiding removed in index.html).
+   2) The beige ellipse glow (::before, top-right) still sat behind the
+      title end and the arrow, washing out white/gold text. Remove the
+      light ellipse entirely and keep only a dark scrim behind the text;
+      strengthen the arrow so it reads on the dark card.
+   3) Morning/lunch h1: phrase spans keep "朝ごはん・ランチ" together so
+      it never splits as "ラ / ンチ" at phone width. */
+#visit-options{position:static;width:auto;height:auto;overflow:visible;
+  clip:auto;white-space:normal;text-align:left;color:#fff;
+  font-size:clamp(20px,5.4vw,26px);line-height:1.35;letter-spacing:.08em;
+  margin:0 0 12px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#visit-options::after{margin:8px 0 0}
+.visit-link::before{opacity:1;background:
+  linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.24))}
+.visit-link::after{color:#f6dc9f;opacity:1;font-weight:900;
+  text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.55)}
+.title-phrase{display:inline-block}
