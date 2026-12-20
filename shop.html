@@ -97,7 +97,7 @@ footer a{color:var(--accent)}
 <button type="button" class="sticky-back" id="stickyBack">← <span data-ja="一覧へ戻る" data-en="Back">一覧へ戻る</span></button>
 <a class="sticky-map" id="stickyMap" target="_blank" rel="noopener noreferrer" data-ja="地図を見る" data-en="View map">地図を見る</a>
 </div></nav>
-<script src="venues.js?v=20261220-2020"></script>
+<script src="venues.js?v=20261220-2130"></script>
 <script src="coordinates.js"></script>
 <script>
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ja';
@@ -141,6 +141,7 @@ function hoursSourceOlderThanThreeYears(value, now = new Date()){
 // for 2026 and 2027 (checked 2026-12-20). Outside this range, schedules
 // that depend on holidays are treated as unconfirmed rather than guessed.
 const JP_HOLIDAYS=new Set(['2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23','2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-21','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05','2027-07-19','2027-08-11','2027-09-20','2027-09-23','2027-10-11','2027-11-03','2027-11-23']);
+const JP_UKUI=new Set(['2026-08-27','2027-08-16']); // 旧盆ウークイ（旧暦7月15日）
 const WEEKDAYS='日月火水木金土';
 const weeklyHoursCache=new Map();
 const daySpecRx='[日月火水木金土平曜~〜～–\\-・、,]+';
@@ -233,11 +234,11 @@ function parseWeeklyHours(input){
  if(!input)return null;
  const raw=String(input).normalize('NFKC');
  // Genuinely conflicting or vague regular hours stay unconfirmed.
- if(/別媒体では|別情報では|時間変動|時間変更|夕方開店|現在は要確認|旧盆|不定期/.test(raw))return null;
+ if(/別媒体では|別情報では|時間変動|時間変更|夕方開店|現在は要確認|不定期/.test(raw))return null;
  if(/情報相違/.test(raw)&&!/^[\s\S]*[日月火水木金土]曜ランチは情報相違[\s\S]*$/.test(raw))return null;
  const text=raw.replace(/\([^)]*\)/g,'');
  const week=Array.from({length:7},()=>null),closed=new Set(),unknown=new Set();
- const sched={week,holiday:undefined,holidayEve:undefined,special:{},monthlyClosed:new Set(),
+ const sched={week,holiday:undefined,holidayEve:undefined,special:{},monthlyClosed:new Set(),specialClosedMD:new Set(),
   nthClosed:[],closedOverridesHoliday:new Set(),
   holidayUncertain:/祝日により営業日変更/.test(raw),
   longWeekendUncertain:/連休時は営業|連休は変更/.test(raw)};
@@ -289,6 +290,21 @@ function parseWeeklyHours(input){
   if(/(?:定休|休み|休)$/.test(part)||/(?:定休|休み|休)[・、,](?:不定休あり|不定休|臨休あり|ほか不定休)$/.test(part)){
    let body=part.replace(/[・、,](?:不定休あり|不定休|臨休あり|ほか不定休)$/,'')
     .replace(/(?:定休|休み|休)$/,'');
+   // e.g. 水曜・最終木曜 (last Thursday of the month)
+   const lastDay=body.match(/最終([日月火水木金土])曜?/);
+   if(lastDay){
+    sched.nthClosed.push({day:WEEKDAYS.indexOf(lastDay[1]),nth:[],last:true});
+    body=body.replace(lastDay[0],'').replace(/[・、,]$/,'').replace(/^[・、,]/,'');
+   }
+   // Specific calendar closures e.g. 12月31日・1月1日・旧盆ウークイ休.
+   // Ukui has no fixed Gregorian date, so only the fixed dates are judged.
+   if(/旧盆/.test(body))sched.ukuiClosed=true;
+   if(/\d{1,2}月\d{1,2}日|旧盆/.test(body)){
+    for(const dm of body.matchAll(/(\d{1,2})月(\d{1,2})日/g))sched.specialClosedMD.add((+dm[1])+'-'+(+dm[2]));
+    body=body.replace(/\d{1,2}月\d{1,2}日/g,'').replace(/旧盆ウークイ/g,'').replace(/旧盆/g,'')
+     .replace(/[・、,]+/g,'・').replace(/^・|・$/g,'');
+    if(!body)continue;
+   }
    // e.g. 日曜・第1、第3木曜 / 日曜・競りのない水曜 / 木曜ほか
    const nth=body.match(/第([\d、,第]+)([日月火水木金土])曜?/);
    if(nth){
@@ -402,9 +418,16 @@ function slotsForDate(sched,parts){
   return special;
  }
  if(sched.monthlyClosed&&sched.monthlyClosed.has(parts.d))return [];
+ if(sched.specialClosedMD&&sched.specialClosedMD.has(parts.m+'-'+parts.d))return [];
+ if(sched.ukuiClosed&&JP_UKUI.has(parts.key))return [];
  for(const rule of sched.nthClosed||[]){
   if(parts.day!==rule.day)continue;
   const nth=Math.ceil(parts.d/7);
+  if(rule.last){
+   const dim=new Date(parts.y,parts.m,0).getDate();
+   if(parts.d+7>dim)return [];
+   continue;
+  }
   if(rule.nth.includes(nth)){
    if(rule.holidayShift&&jpHoliday(parts)===true){
     // Closure moves to the following week, so this day is a normal day.
@@ -442,6 +465,9 @@ function slotsForDate(sched,parts){
  }
  if(eve&&sched.holidayEve!==undefined){
   if(weekdaySlots&&!weekdaySlots.length&&sched.holidayEve.length)return null;
+  // Weekday hours vs holiday-eve hours conflict (e.g. Sunday that is also
+  // a holiday eve): the source itself is ambiguous, so stay unconfirmed.
+  if(weekdaySlots&&weekdaySlots.length&&sched.holidayEve.length&&!sameSlots(weekdaySlots,sched.holidayEve))return null;
   return sched.holidayEve;
  }
  return weekdaySlots;
