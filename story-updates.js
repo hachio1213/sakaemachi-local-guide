@@ -3,7 +3,7 @@
 // instagram はリンク先にする共用／店舗アカウントのみ。スタッフ個人アカウントは情報源として使うがリンク先にしないため、スタッフ個人だけで確認できた店は instagram を持たせずリンクなしバッジにする。
 // バッジは instagram のアカウントの https://www.instagram.com/stories/<アカウント名>/ へリンクする。公式兼用アカウントは共用としてリンク可。
 // キーは店舗の reviewKey（venues.js）。expiresAt は投稿時刻+24時間を上限とし、タイムゾーン未明示の場合は確認時刻+12時間を上限とする。
-// 2026-12-20 18:00確認分36件（失効済み1件除外）。投稿時刻のタイムゾーンがコネクタ返却で明示されないため、expiresAtは確認時刻+12時間を上限とし、それより早い失効見込みのみ投稿時刻換算で短くした。
+// 2026-12-20 18:00確認36件＋19:18再確認で新規9件追加・失効1件削除＝44件。投稿時刻のタイムゾーンがコネクタ返却で明示されないため、expiresAtは確認時刻+12時間を上限とし、それより早い失効見込みのみ投稿時刻換算で短くした。
 // バッジは確認時刻+24時間と expiresAt の早い方まで表示され、本日定休日・休店中の店を除き検索結果で上位に並ぶ。
 // 更新手順は STORY-BADGE.md を参照。
 window.STORY_UPDATES = {
@@ -56,11 +56,6 @@ window.STORY_UPDATES = {
   "expiresAt": "2026-12-21T06:00:00+09:00",
   "instagram": "https://www.instagram.com/y.ywaiwai/"
  },
- "c-17ra7f2": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T19:08:01+09:00",
-  "instagram": "https://www.instagram.com/aunya_sake/"
- },
  "c-1fv1m38": {
   "checkedAt": "2026-12-20T18:00:00+09:00",
   "expiresAt": "2026-12-21T00:35:46+09:00"
@@ -106,8 +101,8 @@ window.STORY_UPDATES = {
   "instagram": "https://www.instagram.com/laforesta0511/"
  },
  "c-1wy29ps": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T18:41:28+09:00",
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
   "instagram": "https://www.instagram.com/inistagram_sakaemachi/"
  },
  "c-1xhmogz": {
@@ -183,5 +178,50 @@ window.STORY_UPDATES = {
   "checkedAt": "2026-12-20T18:00:00+09:00",
   "expiresAt": "2026-12-20T20:05:43+09:00",
   "instagram": "https://www.instagram.com/bar.monkeykick/"
+ },
+ "c-7euc6l": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/mujirushi_naha.syumai/"
+ },
+ "c-1kg18qp": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/hachiroku_86_/"
+ },
+ "c-4j8l16": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/4banya_motsuyaki_motsuni/"
+ },
+ "c-il20s3": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/winebarvinbang/"
+ },
+ "c-lexp4d": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/suisei_ura_okinawa/"
+ },
+ "c-cswksb": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/standsuehiro/"
+ },
+ "c-pw1zf3": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/tsuki_noshita/"
+ },
+ "c-sakaemachi-park": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/sakaemachipark/"
+ },
+ "c-1p0mlor": {
+  "checkedAt": "2026-12-20T19:18:00+09:00",
+  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "instagram": "https://www.instagram.com/shibahama_whisky/"
  }
 };
