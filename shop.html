@@ -97,7 +97,7 @@ footer a{color:var(--accent)}
 <button type="button" class="sticky-back" id="stickyBack">← <span data-ja="一覧へ戻る" data-en="Back">一覧へ戻る</span></button>
 <a class="sticky-map" id="stickyMap" target="_blank" rel="noopener noreferrer" data-ja="地図を見る" data-en="View map">地図を見る</a>
 </div></nav>
-<script src="venues.js?v=20261220-1945"></script>
+<script src="venues.js?v=20261220-2010"></script>
 <script src="coordinates.js"></script>
 <script>
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ja';
@@ -131,8 +131,16 @@ function hoursSourceOlderThanThreeYears(value, now = new Date()){
  const cutoffDay=Math.min(jst.getUTCDate(),new Date(Date.UTC(cutoffYear,cutoffMonth,0)).getUTCDate());
  return Date.UTC(year,month-1,day)<Date.UTC(cutoffYear,cutoffMonth-1,cutoffDay);
 }
-// Interpret only explicit weekly hours. Keep the source text when exceptions
-// or an uncertain closing time make a reliable label impossible.
+// Structured weekly-hours interpretation (2026-12-20).
+// Regular weekday hours, holiday / holiday-eve hours, monthly and nth-weekday
+// closures, date-specific announcements and open-only hours (closing time
+// unconfirmed) are kept separate, so one exception no longer makes every
+// day "check today's hours". Anything genuinely ambiguous for a given date
+// still returns null for that date only.
+// Japanese national holidays / substitute holidays, Cabinet Office list
+// for 2026 and 2027 (checked 2026-12-20). Outside this range, schedules
+// that depend on holidays are treated as unconfirmed rather than guessed.
+const JP_HOLIDAYS=new Set(['2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23','2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-21','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05','2027-07-19','2027-08-11','2027-09-20','2027-09-23','2027-10-11','2027-11-03','2027-11-23']);
 const WEEKDAYS='日月火水木金土';
 const weeklyHoursCache=new Map();
 const daySpecRx='[日月火水木金土平曜~〜～–\\-・、,]+';
@@ -151,77 +159,311 @@ function hoursDaySet(input){
  }
  return [...out];
 }
+function jstParts(now){
+ const local=new Date(now.getTime()+9*3600000);
+ const y=local.getUTCFullYear(),m=local.getUTCMonth()+1,d=local.getUTCDate();
+ return {y,m,d,day:local.getUTCDay(),minute:local.getUTCHours()*60+local.getUTCMinutes(),
+  key:y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+}
+function shiftDateKey(key,delta){
+ const [y,m,d]=key.split('-').map(Number);
+ const t=new Date(Date.UTC(y,m-1,d+delta));
+ return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),day:t.getUTCDay(),
+  key:t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0')};
+}
+// true / false, or null when the date is outside the verified calendar.
+function jpHoliday(parts){
+ if(parts.y<2026||parts.y>2027)return null;
+ return JP_HOLIDAYS.has(parts.key);
+}
+// Parse a day specification such as 月〜木・日・祝 / 金土・祝前日 / 平日 / 毎日.
+function parseDaySpec(spec){
+ const out={days:new Set(),holiday:false,holidayEve:false};
+ let rest=spec.replace(/\s+/g,'');
+ if(!rest)return null;
+ while(rest){
+  let m;
+  if(rest.startsWith('祝前日')){out.holidayEve=true;rest=rest.slice(3);continue;}
+  if(rest.startsWith('祝前')){out.holidayEve=true;rest=rest.slice(2);continue;}
+  if(rest.startsWith('祝日')){out.holiday=true;rest=rest.slice(2);continue;}
+  if(rest[0]==='祝'){out.holiday=true;rest=rest.slice(1);continue;}
+  if(rest.startsWith('平日')){[1,2,3,4,5].forEach(d=>out.days.add(d));rest=rest.slice(2);continue;}
+  if(rest.startsWith('毎日')){[0,1,2,3,4,5,6].forEach(d=>out.days.add(d));rest=rest.slice(2);continue;}
+  if('・、,'.includes(rest[0])){rest=rest.slice(1);continue;}
+  m=rest.match(/^([日月火水木金土])(?:曜(?:日)?)?[~〜～–-]([日月火水木金土])(?:曜(?:日)?)?/);
+  if(m){
+   const start=WEEKDAYS.indexOf(m[1]),end=WEEKDAYS.indexOf(m[2]);
+   for(let d=start;;d=(d+1)%7){out.days.add(d);if(d===end)break;}
+   rest=rest.slice(m[0].length);continue;
+  }
+  m=rest.match(/^([日月火水木金土])(?:曜(?:日)?)?/);
+  if(m){out.days.add(WEEKDAYS.indexOf(m[1]));rest=rest.slice(m[0].length);continue;}
+  return null;
+ }
+ return out;
+}
+function parseSlotsText(text){
+ const slots=[];
+ for(const span of text.split(/[・、,]/)){
+  const s=span.trim();if(!s||s==='売り切れ次第終了')continue;
+  let m=s.match(/^(\d{1,2}):(\d{2})(頃)?\s*[-–〜～~]\s*(翌)?(\d{1,2}):(\d{2})(頃)?$/);
+  if(m){
+   const sh=+m[1],sm=+m[2],eh=+m[5],em=+m[6];
+   if(sh>23||sm>59||eh>24||em>59||(eh===24&&(em!==0||m[4])))return null;
+   const start=sh*60+sm,end=eh*60+em+(m[4]?1440:0);
+   if(end<=start||end-start>1440)return null;
+   slots.push(m[3]&&m[7]?[start,end,'approxBoth']:m[7]?[start,end,'approx']:m[3]?[start,end,'approxStart']:[start,end]);
+   continue;
+  }
+  m=s.match(/^(\d{1,2}):(\d{2})(頃)?(?:開店|[-–〜～~])$/);
+  if(m){
+   const sh=+m[1],sm=+m[2];
+   if(sh>23||sm>59)return null;
+   slots.push(m[3]?[sh*60+sm,null,'approxStart']:[sh*60+sm,null]);
+   continue;
+  }
+  return null;
+ }
+ if(!slots.length)return null;
+ slots.sort((a,b)=>a[0]-b[0]);
+ return slots;
+}
+function sameSlots(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function parseWeeklyHours(input){
  if(!input)return null;
  const raw=String(input).normalize('NFKC');
- let text=raw.replace(/\([^)]*\)/g,'');
- if(/祝|第\s*\d|毎月|旧盆|\d{1,2}月\d{1,2}日|閉店予定|頃|閉店時間|閉店時刻|時間変動|時間変更|閉店時刻は変動|夕方開店|別媒体では|早じまい|連休時は営業|臨休あり|競りのない|現在は要確認/.test(text)||
-    /\([^)]*(?:別媒体では|閉店時刻は変動|時間変動|夕方開店|現在は要確認|連休時は営業|連休は変更|早じまい|臨休あり|[日月火水木金土][^)]*(?:まで|翌\d))[^)]*\)/.test(raw))return null;
- const week=Array.from({length:7},()=>null), closed=new Set();
+ // Genuinely conflicting or vague regular hours stay unconfirmed.
+ if(/別媒体では|別情報では|時間変動|時間変更|夕方開店|現在は要確認|旧盆|不定期/.test(raw))return null;
+ if(/情報相違/.test(raw)&&!/^[\s\S]*[日月火水木金土]曜ランチは情報相違[\s\S]*$/.test(raw))return null;
+ const text=raw.replace(/\([^)]*\)/g,'');
+ const week=Array.from({length:7},()=>null),closed=new Set(),unknown=new Set();
+ const sched={week,holiday:undefined,holidayEve:undefined,special:{},monthlyClosed:new Set(),
+  nthClosed:[],closedOverridesHoliday:new Set(),
+  holidayUncertain:/祝日により営業日変更/.test(raw),
+  longWeekendUncertain:/連休時は営業|連休は変更/.test(raw)};
  let defaultSlots=null,otherDaysClosed=false;
- const rangeRx=/^(\d{1,2}):(\d{2})\s*[-–〜～~]\s*(翌)?(\d{1,2}):(\d{2})$/;
- const pieces=text.split(/\/|[、,](?=\s*(?:[日月火水木金土平]|不定休))/);
+ const assign=(target,slots)=>{
+  if(target==='holiday'||target==='holidayEve'){
+   if(sched[target]!==undefined&&!sameSlots(sched[target],slots))return false;
+   sched[target]=slots;return true;
+  }
+  if(week[target]!==null&&!sameSlots(week[target],slots))return false;
+  week[target]=slots;return true;
+ };
+ // Split into clauses; a comma starts a new clause only before a day spec,
+ // a monthly/nth-weekday closure, or an irregular-closure note.
+ const pieces=text.split(/\/|。|、(?=\s*(?:[日月火水木金土平祝]|毎月|不定休))/);
  for(const piece of pieces){
   let part=piece.trim();if(!part)continue;
   part=part.replace(/^(?:ランチ|居酒屋)\s+(?=\d)/,'');
-  if(/^(?:不定休(?:[・、,].*)?|定休日なし|定休なし|年中無休|無休|休業なし|他曜日休|休業日(?:は)?(?:要確認|未確認|SNSで確認))$/.test(part)){
+  const reservationOnly=/は事前予約制/.test(part);
+  part=part.replace(/^([日月火水木金土・、,]+)は事前予約制\s*/,'$1 ');
+  // Date-specific announcement, kept apart from the regular hours.
+  let m=part.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日は(.+)$/);
+  if(m){
+   const key=m[1]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0');
+   const body=m[4].trim();
+   if(/^(?:臨時)?休業|休み/.test(body))sched.special[key]=[];
+   else if(/貸切/.test(body))sched.special[key]='private';
+   else if(/営業告知/.test(body))sched.special[key]='open-note';
+   else if(/未確認/.test(body))sched.special[key]='unknown-note';
+   else{
+    const slots=parseSlotsText(body);
+    if(!slots)return null;
+    sched.special[key]=slots;
+   }
+   continue;
+  }
+  m=part.match(/^(\d{1,2})月(\d{1,2})日閉店予定$/);
+  if(m){sched.closedAfter='2026-'+String(+m[1]).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0');continue;}
+  m=part.match(/^毎月(\d{1,2})日休$/);
+  if(m){sched.monthlyClosed.add(+m[1]);continue;}
+  if(/^(?:不定休(?:[・、,].*)?|定休日なし|定休なし|年中無休|無休|休業なし|他曜日休|休業日(?:は)?(?:要確認|未確認|SNSで確認)|定休日は公式未確認)$/.test(part)){
    if(part==='他曜日休')otherDaysClosed=true;
    continue;
   }
-  const off=part.match(new RegExp('^('+daySpecRx+')(?:定休|休み?)(?:[・、,](?:不定休|ほか不定休|臨休あり))?$'));
-  if(off){const ds=hoursDaySet(off[1]);if(!ds)return null;ds.forEach(d=>closed.add(d));continue;}
-  const match=part.match(new RegExp('^('+daySpecRx+')\\s*(?=\\d{1,2}:)'));
-  const days=match?hoursDaySet(match[1]):null;if(match&&!days)return null;
-  if(match)part=part.slice(match[0].length);
-  const slots=[];
-  for(const span of part.split(/[・、,]/)){
-   const r=span.trim().match(rangeRx);if(!r)return null;
-   const sh=+r[1],sm=+r[2],eh=+r[4],em=+r[5];
-   if(sh>23||sm>59||eh>24||em>59||(eh===24&&(em!==0||r[3])))return null;
-   const start=sh*60+sm,end=eh*60+em+(r[3]?1440:0);
-   if(end<=start||end-start>1440)return null;
-   slots.push([start,end]);
+  // Weekday whose closing is itself unconfirmed (e.g. 火曜は要確認).
+  m=part.match(/^([日月火水木金土])曜は要確認$/);
+  if(m){unknown.add(WEEKDAYS.indexOf(m[1]));continue;}
+  // Closure clause, possibly with nth-weekday or conditional parts.
+  if(/(?:定休|休み|休)$/.test(part)||/(?:定休|休み|休)[・、,](?:不定休あり|不定休|臨休あり|ほか不定休)$/.test(part)){
+   let body=part.replace(/[・、,](?:不定休あり|不定休|臨休あり|ほか不定休)$/,'')
+    .replace(/(?:定休|休み|休)$/,'');
+   // e.g. 日曜・第1、第3木曜 / 日曜・競りのない水曜 / 木曜ほか
+   const nth=body.match(/第([\d、,第]+)([日月火水木金土])曜?/);
+   if(nth){
+    sched.nthClosed.push({day:WEEKDAYS.indexOf(nth[2]),
+     nth:nth[1].split(/[、,第]/).filter(Boolean).map(Number),
+     holidayShift:/祝日の場合は翌週/.test(raw)});
+    body=body.replace(nth[0],'').replace(/[・、,]$/,'').replace(/^[・、,]/,'');
+   }
+   const cond=body.match(/競りのない([日月火水木金土])曜?/);
+   if(cond){
+    unknown.add(WEEKDAYS.indexOf(cond[1]));
+    body=body.replace(cond[0],'').replace(/[・、,]$/,'').replace(/^[・、,]/,'');
+   }
+   body=body.replace(/ほか$/,'');
+   if(!body)continue;
+   const spec=parseDaySpec(body);
+   if(!spec)return null;
+   spec.days.forEach(d=>closed.add(d));
+   if(spec.holiday){if(!assign('holiday',[]))return null;}
+   if(spec.holidayEve){if(!assign('holidayEve',[]))return null;}
+   continue;
   }
-  slots.sort((a,b)=>a[0]-b[0]);
-  if(!days){if(defaultSlots)return null;defaultSlots=slots;}
-  else for(const d of days){if(week[d])return null;week[d]=slots;}
+  // Hours clause with an optional day specification.
+  m=part.match(/^([日月火水木金土平毎祝前曜~〜～–\-・、,]+?)\s*(?=\d{1,2}:)/);
+  let spec=null;
+  if(m){
+   spec=parseDaySpec(m[1]);
+   if(!spec)return null;
+   part=part.slice(m[0].length);
+  }
+  let slots=parseSlotsText(part);
+  if(!slots)return null;
+  if(reservationOnly)slots=slots.map(slot=>[slot[0],slot[1],'reservation']);
+  if(!spec){
+   if(defaultSlots&&!sameSlots(defaultSlots,slots)){
+    // Split service such as lunch / dinner merges into one day.
+    const merged=[...defaultSlots,...slots].sort((a,b)=>a[0]-b[0]);
+    if(merged.some((s,i)=>i&&s[0]<merged[i-1][0]))return null;
+    defaultSlots=merged;
+   }else defaultSlots=slots;
+  }else{
+   for(const d of spec.days)if(!assign(d,slots))return null;
+   if(spec.holiday&&!assign('holiday',slots))return null;
+   if(spec.holidayEve&&!assign('holidayEve',slots))return null;
+  }
  }
+ // Parenthetical weekday closing-time override, e.g. （金・土は翌0:00まで）.
+ const override=raw.match(/\(([日月火水木金土・、,]+)は翌(\d{1,2}):(\d{2})まで\)/);
  for(let d=0;d<7;d++){
-  if(closed.has(d)){if(week[d])return null;week[d]=[];}
+  if(closed.has(d)){
+   week[d]=[];
+  }else if(unknown.has(d))week[d]=null;
   else if(week[d]===null)week[d]=defaultSlots||(otherDaysClosed?[]:null);
  }
- return week.some(day=>day?.length)?week:null;
-}
-function venueHoursSchedule(ja,old){
- if(old)return null;
- if(!weeklyHoursCache.has(ja)){
-  const regular=parseWeeklyHours(ja);
-  const off=Array.from({length:7},()=>null);
-  const raw=String(ja||'').normalize('NFKC');
-  if(!regular&&!/祝|臨休|連休|現在は要確認|ほか休|閉店予定|競りのない/.test(raw)){
-   const plain=raw.replace(/\([^)]*\)/g,'');
-   for(const piece of plain.split('/')){
-    const m=piece.trim().match(new RegExp('^('+daySpecRx+')(?:定休|休み?)(?:[・、,]不定休)?$'));
-    if(m)hoursDaySet(m[1])?.forEach(d=>off[d]=[]);
+ if(override&&defaultSlots){
+  const ds=hoursDaySet(override[1]);
+  if(ds)for(const d of ds){
+   if(week[d]&&week[d].length){
+    week[d]=week[d].map((s,i)=>i===week[d].length-1?[s[0],1440+(+override[2])*60+(+override[3])]:s);
    }
   }
-  weeklyHoursCache.set(ja,regular||(off.some(Array.isArray)?off:null));
+ }
+ if(/祝日でも休/.test(raw))closed.forEach(d=>sched.closedOverridesHoliday.add(d));
+ if(/閉店時刻は変動|閉店時間は変動/.test(raw))for(let d=0;d<7;d++)if(week[d])week[d]=week[d].map(slot=>[slot[0],null,'variable']);
+ if(/祝日は営業/.test(raw)&&sched.holiday===undefined&&defaultSlots)sched.holiday=defaultSlots;
+ const oftenClosed=raw.match(/([日月火水木金土])曜休み多め/);if(oftenClosed)week[WEEKDAYS.indexOf(oftenClosed[1])]=null;
+ if(!week.some(day=>day&&day.length)&&sched.holiday===undefined&&sched.holidayEve===undefined)return null;
+ return sched;
+}
+function venueHoursSchedule(ja,old){
+ if(old){
+  const parsed=parseWeeklyHours(ja);
+  if(parsed&&Object.keys(parsed.special||{}).length)
+   return {week:Array.from({length:7},()=>null),special:parsed.special,monthlyClosed:new Set(),nthClosed:[],closedOverridesHoliday:new Set()};
+  return null;
+ }
+ if(!weeklyHoursCache.has(ja)){
+  const regular=parseWeeklyHours(ja);
+  let fallback=null;
+  if(!regular){
+   // Keep an explicitly stated regular day off even when the hours
+   // themselves cannot be judged.
+   const raw=String(ja||'').normalize('NFKC');
+   if(!/祝|臨休|連休|現在は要確認|ほか休|閉店予定/.test(raw)){
+    const week=Array.from({length:7},()=>null);
+    const plain=raw.replace(/\([^)]*\)/g,'');
+    for(const piece of plain.split('/')){
+     const m=piece.trim().match(new RegExp('^('+daySpecRx+')(?:定休|休み?)(?:[・、,]不定休)?$'));
+     if(m)hoursDaySet(m[1])?.forEach(d=>week[d]=[]);
+    }
+    if(week.some(Array.isArray))fallback={week,special:{},monthlyClosed:new Set(),nthClosed:[],closedOverridesHoliday:new Set()};
+   }
+  }
+  weeklyHoursCache.set(ja,regular||fallback);
  }
  return weeklyHoursCache.get(ja);
 }
-function venueHoursState(week,now=new Date()){
- if(!week)return null;
- const local=new Date(now.getTime()+9*3600000),day=local.getUTCDay();
- const minute=local.getUTCHours()*60+local.getUTCMinutes(),today=week[day],yesterday=week[(day+6)%7];
- if(yesterday?.some(([a,b])=>minute+1440>=a&&minute+1440<b)||today?.some(([a,b])=>minute>=a&&minute<b))return {kind:'open'};
- if(today===null||(!yesterday&&minute<360))return null;
- if(!today.length)return {kind:'day-off'};
- for(let ahead=0;ahead<=7;ahead++){
-  const d=(day+ahead)%7,slots=week[d];
-  if(slots===null)return {kind:'closed'};
-  const next=slots.find(([a])=>ahead>0||a>minute);
-  if(next)return {kind:'closed',day:d,ahead,start:next[0]};
+// Slots for one calendar date: an array (empty = closed), a note string for
+// date-specific announcements, or null when that date cannot be judged.
+function slotsForDate(sched,parts){
+ if(!sched)return null;
+ if(sched.closedAfter&&parts.key>sched.closedAfter)return 'closed-note';
+ if(Object.prototype.hasOwnProperty.call(sched.special||{},parts.key)){
+  const special=sched.special[parts.key];
+  if(special==='unknown-note')return null;
+  if(Array.isArray(special)&&special.some(slot=>slot[1]===null)){
+   const regular=sched.week[parts.day];
+   if(Array.isArray(regular)&&regular.length&&regular[regular.length-1][1]!==null)
+    return special.map(slot=>slot[1]===null?[slot[0],regular[regular.length-1][1],slot[2]]:slot);
+  }
+  return special;
  }
+ if(sched.monthlyClosed&&sched.monthlyClosed.has(parts.d))return [];
+ for(const rule of sched.nthClosed||[]){
+  if(parts.day!==rule.day)continue;
+  const nth=Math.ceil(parts.d/7);
+  if(rule.nth.includes(nth)){
+   if(rule.holidayShift&&jpHoliday(parts)===true){
+    // Closure moves to the following week, so this day is a normal day.
+   }else return [];
+  }else if(rule.holidayShift&&rule.nth.includes(nth-1)){
+   const prev=shiftDateKey(parts.key,-7);
+   if(jpHoliday(prev)===true)return [];
+  }
+ }
+ const holiday=jpHoliday(parts);
+ const tomorrow=shiftDateKey(parts.key,1);
+ const eve=jpHoliday(tomorrow);
+ const dependsOnHoliday=sched.holiday!==undefined||sched.holidayEve!==undefined||
+  sched.holidayUncertain||sched.longWeekendUncertain;
+ if(dependsOnHoliday&&(holiday===null||(sched.holidayEve!==undefined&&eve===null)))return null;
+ if(sched.holidayUncertain&&holiday)return null;
+ if(sched.longWeekendUncertain){
+  // e.g. Sunday closure that may open on a long weekend, or holiday hours
+  // that change over a long weekend: unconfirmed only on those dates.
+  const yesterday=shiftDateKey(parts.key,-1);
+  const longWeekend=(parts.day===0&&jpHoliday(tomorrow)===true)||
+   (holiday&&parts.day===1)||(holiday&&jpHoliday(yesterday)===true)||
+   (holiday&&jpHoliday(tomorrow)===true);
+  if(longWeekend)return null;
+ }
+ const weekdaySlots=sched.week[parts.day];
+ if(holiday&&sched.holiday!==undefined){
+  if(weekdaySlots&&!weekdaySlots.length&&sched.holiday.length){
+   // Closed weekday vs holiday hours: only an explicit note resolves it.
+   if(sched.closedOverridesHoliday&&sched.closedOverridesHoliday.has(parts.day))return [];
+   return null;
+  }
+  if(eve&&sched.holidayEve!==undefined&&!sameSlots(sched.holiday,sched.holidayEve))return null;
+  return sched.holiday;
+ }
+ if(eve&&sched.holidayEve!==undefined){
+  if(weekdaySlots&&!weekdaySlots.length&&sched.holidayEve.length)return null;
+  return sched.holidayEve;
+ }
+ return weekdaySlots;
+}
+function venueHoursState(sched,now=new Date()){
+ if(!sched)return null;
+ const parts=jstParts(now);
+ const today=slotsForDate(sched,parts);
+ const yesterday=slotsForDate(sched,shiftDateKey(parts.key,-1));
+ const minute=parts.minute;
+ const openIn=(slots,offset)=>{
+  if(!Array.isArray(slots))return false;
+  return slots.some(([a,b])=>minute+offset>=a&&(b===null?offset===0:minute+offset<b));
+ };
+ if(openIn(yesterday,1440)||openIn(today,0))return {kind:'open'};
+ // Early morning with yesterday's closing time unconfirmed: cannot judge.
+ if(minute<360&&(yesterday===null||yesterday===undefined||typeof yesterday==='string'||(Array.isArray(yesterday)&&yesterday.some(([,b])=>b===null))))return null;
+ if(today===null||today===undefined)return null;
+ if(typeof today==='string')return {kind:'closed'};
+ if(!today.length)return {kind:'day-off'};
+ const next=today.find(([a])=>a>minute);
+ if(next)return {kind:'closed',day:parts.day,ahead:0,start:next[0]};
  return {kind:'closed'};
 }
 function formatHoursTime(minutes,nextDay){
@@ -229,23 +471,54 @@ function formatHoursTime(minutes,nextDay){
  return (nextDay?tr('翌',''):'')+h+':'+m+(nextDay&&lang==='en'?' next day':'');
 }
 function formatHoursSlot(slot){
- return formatHoursTime(slot[0],false)+tr('〜','–')+formatHoursTime(slot[1],slot[1]>=1440);
+ const start=formatHoursTime(slot[0],false)+((slot[2]==='approxStart'||slot[2]==='approxBoth')?tr('頃',' approx.'):'');
+ if(slot[1]===null)return start+(slot[2]==='variable'?tr('〜（閉店時刻は変動）','– (closing time varies)'):tr('〜（閉店時間は要確認）','– (closing time unconfirmed)'));
+ return start+tr('〜','–')+formatHoursTime(slot[1],slot[1]>=1440)+((slot[2]==='approx'||slot[2]==='approxBoth')?tr('頃',' approx.'):slot[2]==='reservation'?tr('（事前予約制）',' (advance reservation only)'):'');
+}
+// A date-specific status (e.g. closed on 20-21 Dec) applies only on those
+// dates; after them the regular hours take over again.
+function activeHoursStatus(h,now=new Date()){
+ if(!h||(!h.statusJa&&!h.statusEn))return null;
+ const dates=[];
+ let year=null,month=null;
+ for(const m of String(h.statusJa||'').matchAll(/(?:(\d{4})年)?(?:(\d{1,2})月)?(\d{1,2})日/g)){
+  if(m[1])year=+m[1];
+  if(m[2])month=+m[2];
+  if(year&&month)dates.push(year+'-'+String(month).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0'));
+ }
+ if(dates.length){
+  const parts=jstParts(now);
+  dates.sort();
+  if(parts.key<dates[0]||parts.key>dates[dates.length-1])return null;
+ }
+ return {ja:h.statusJa||null,en:h.statusEn||null};
 }
 function setVenueHoursLine(line,now){
- const info=line.venueHours,week=info.week;
+ const info=line.venueHours,sched=info.week;
  let value=info.regular+tr('・本日の営業は要確認',' · Check today\'s hours');
- if(week){
-  const local=new Date(now.getTime()+9*3600000),day=local.getUTCDay();
-  const minute=local.getUTCHours()*60+local.getUTCMinutes();
-  const today=week[day],yesterday=week[(day+6)%7];
-  const activeYesterday=yesterday?.filter(([a,b])=>b>1440&&minute+1440>=a&&minute+1440<b);
-  if(activeYesterday?.length)value=activeYesterday.map(formatHoursSlot).join(tr('、',', '));
-  else if(today===null){/* keep source text with check-today note */}
+ if(sched){
+  const parts=jstParts(now);
+  const today=slotsForDate(sched,parts);
+  const yesterday=slotsForDate(sched,shiftDateKey(parts.key,-1));
+  const activeYesterday=Array.isArray(yesterday)?yesterday.filter(([a,b])=>b!==null&&b>1440&&parts.minute+1440>=a&&parts.minute+1440<b):[];
+  if(activeYesterday.length)value=activeYesterday.map(formatHoursSlot).join(tr('、',', '));
+  else if(today===null||today===undefined){/* keep check-today note */}
+  else if(today==='private')value=tr('本日は貸切利用中（公式Instagram確認）','Private booking today (official Instagram)');
+  else if(today==='open-note')value=tr('本日は営業告知あり（公式Instagram確認）','Announced open today (official Instagram)');
+  else if(today==='closed-note')value=tr('閉店（閉店予定日を過ぎています）','Closed (past the announced closing date)');
   else if(!today.length)value=tr('本日は定休日','Closed today (regular day off)');
   else value=today.map(formatHoursSlot).join(tr('、',', '));
  }
+ if(Array.isArray(slotsForDate(sched,jstParts(now)))&&slotsForDate(sched,jstParts(now)).length){
+  const parts=jstParts(now),regular=String(info.regular||'');
+  const yearEnd=(parts.m===12&&parts.d>=29)||(parts.m===1&&parts.d<=3);
+  if(yearEnd&&!/年末年始|12月29|12月30|12月31|1月1|1月2|1月3|Dec 29|Dec 30|Dec 31|Jan 1|Jan 2|Jan 3/.test(regular))
+   value+=tr('（年末年始は要確認）',' (year-end hours to confirm)');
+  else if(jpHoliday(parts)===true&&sched.holiday===undefined&&!/祝|holiday/i.test(regular))
+   value+=tr('（祝日は要確認）',' (holiday hours to confirm)');
+ }
  line.textContent=cleanDisplay(value);
- line.dataset.hoursState=venueHoursState(week,now)?.kind||'';
+ line.dataset.hoursState=venueHoursState(sched,now)?.kind||'';
 }
 function addVenueHoursLine(box,ja,regular,older=false){
  const line=box.querySelector('span');
@@ -284,9 +557,15 @@ function venueIntro(x){return ''}
 
 function openStateBadge(x){
   const h=x.hoursInfo;
+  const hStatus=activeHoursStatus(h);
+  if(hStatus?.ja&&/休店中|休業中/.test(hStatus.ja))return{cls:'closed',text:tr('本日は休業日','Closed today')};
   if(!h?.ja)return{cls:'unknown',text:tr('営業状況：要確認','Hours: check before visiting')};
   const older=hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===x.owner?.url?x.owner?.sourceUpdated:null));
   const week=venueHoursSchedule(h.ja,older);
+  const todaySlots=week?slotsForDate(week,jstParts(new Date())):null;
+  if(todaySlots==='private')return{cls:'closed',text:tr('本日は貸切利用中','Private booking today')};
+  if(todaySlots==='open-note')return{cls:'open',text:tr('本日は営業告知あり','Announced open today')};
+  if(todaySlots==='closed-note')return{cls:'closed',text:tr('閉店','Closed')};
   const st=venueHoursState(week,new Date());
   if(!st)return{cls:'unknown',text:tr('営業状況：要確認','Hours: check before visiting')};
   if(st.kind==='open')return{cls:'open',text:tr('営業中','Open now')};
@@ -344,19 +623,20 @@ function renderDetail(){
   const smokeText=smokingDisplayText(x);
   if(smokeText)badges.append(element('span',smokeText,'badge'));
   box.append(badges);
-  const checkNote=(lang==='en'?h?.statusEn:h?.statusJa)||((o||h?.kind==='official'||h?.kind==='owner')?tr('店舗発信情報あり・営業状況は要確認','Owner-published details; check current operation'):tr('営業状況は来店前に要確認','Check current operation before visiting'));
+  const hStatus=activeHoursStatus(h);
+  const checkNote=(lang==='en'?hStatus?.en:hStatus?.ja)||((o||h?.kind==='official'||h?.kind==='owner')?tr('店舗発信情報あり・営業状況は要確認','Owner-published details; check current operation'):tr('営業状況は来店前に要確認','Check current operation before visiting'));
   box.append(element('p',checkNote+(o?tr('（店舗発信情報の閲覧日：',' (owner information reviewed: ')+o.checked+'）':''),'check-note'));
   const d=element('div','','details');
   const vals=[
     [tr('料理ジャンル','Cuisine'),cuisineGenreText(x)],
-    [tr('本日の営業時間','Today\'s hours'),(lang==='en'?h?.statusEn:h?.statusJa)||(lang==='en'?h?.en:h?.ja)||unknown],
+    [tr('本日の営業時間','Today\'s hours'),(lang==='en'?hStatus?.en:hStatus?.ja)||(lang==='en'?h?.en:h?.ja)||unknown],
     [tr('住所','Address'),x.address||unknown],
     ...(smokeText?[[tr('喫煙','Smoking'),smokeText]]:[]),
     [tr('決済','Payment'),paymentDisplayText(pi),paymentBadge(pi)],
     [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):bi.kind==='reference'&&/〜/.test(bi.ja||'')?tr('（参考）',' (reference)'):''))):unknown]
   ];
   for(const[title,value,badge]of vals){const b=element('div'),v=element('span',value);if(badge)v.prepend(badge,document.createTextNode(' '));if(title)b.append(element('b',title));else b.style.gridTemplateColumns='1fr';b.append(v);d.append(b)}
-  if(h?.ja&&!h.statusJa&&!h.statusEn)addVenueHoursLine(d.children[1],h.ja,vals[1][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
+  if(h?.ja&&!hStatus)addVenueHoursLine(d.children[1],h.ja,vals[1][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
   if(x.foodLastOrder){const lo=x.foodLastOrder,b=d.children[1];b.append(element('small',tr('料理の注文締切：','Food last order: ')+(lang==='en'?lo.en:lo.ja),'hour-date'));if(lo.url&&lo.url!==h?.url){const link=externalLink(lo.url,'料理の注文締切の出典','Food last order source');if(link){link.className='hour-source';b.append(link)}}}
   if(FAMILY[x.reviewKey]){const fb=element('div');fb.append(element('b',tr('家族連れ','With family')),element('span',lang==='en'?(FAMILY_EN[x.reviewKey]||FAMILY[x.reviewKey]):FAMILY[x.reviewKey]));d.append(fb)}addSource(d.children[1],h,'営業時間の出典：','Hours source: ');
   if(h?.altUrl){const alt=externalLink(h.altUrl,h.altJa,h.altEn);if(alt){alt.className='hour-source';d.children[1].append(alt)}}
@@ -457,6 +737,6 @@ $('stickyBack').onclick=goBack;
 $('ja').onclick=()=>{lang='ja';renderDetail()};
 $('en').onclick=()=>{lang='en';renderDetail()};
 renderDetail();
-setInterval(()=>{document.querySelectorAll('.venue-hours-line').forEach(line=>setVenueHoursLine(line,new Date()))},60000);
+let shopJstDay=jstParts(new Date()).key;setInterval(()=>{if(jstParts(new Date()).key!==shopJstDay){location.reload();return}document.querySelectorAll('.venue-hours-line').forEach(line=>setVenueHoursLine(line,new Date()))},60000);
 </script>
 </body></html>
