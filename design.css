@@ -1769,3 +1769,12 @@ body:has(>.sticky-bar){padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .visit-link::after{color:#f6dc9f;opacity:1;font-weight:900;
   text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.55)}
 .title-phrase{display:inline-block}
+
+/* 2026-12-20 15:00 visual QA: scene grid last row had a lone family
+   card + full-width Rapport card leaving 3 empty cells on desktop
+   while the winter-party card shows (10 cards). Rapport spans the
+   remaining 3 desktop cells; on 2-col mobile it pairs with family.
+   When winter hides (9 cards) Rapport takes the full last row. */
+header .visit-links .visit-link.visit-link-wide{grid-column:span 3}
+@media(max-width:900px){header .visit-links .visit-link.visit-link-wide{grid-column:auto}}
+header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:1/-1}
