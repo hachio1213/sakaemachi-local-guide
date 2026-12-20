@@ -97,7 +97,7 @@ footer a{color:var(--accent)}
 <button type="button" class="sticky-back" id="stickyBack">← <span data-ja="一覧へ戻る" data-en="Back">一覧へ戻る</span></button>
 <a class="sticky-map" id="stickyMap" target="_blank" rel="noopener noreferrer" data-ja="地図を見る" data-en="View map">地図を見る</a>
 </div></nav>
-<script src="venues.js?v=20261220-2010"></script>
+<script src="venues.js?v=20261220-2020"></script>
 <script src="coordinates.js"></script>
 <script>
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ja';
@@ -633,12 +633,12 @@ function renderDetail(){
     [tr('住所','Address'),x.address||unknown],
     ...(smokeText?[[tr('喫煙','Smoking'),smokeText]]:[]),
     [tr('決済','Payment'),paymentDisplayText(pi),paymentBadge(pi)],
-    [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):bi.kind==='reference'&&/〜/.test(bi.ja||'')?tr('（参考）',' (reference)'):''))):unknown]
+    [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):bi.kind==='reference'&&/〜/.test(bi.ja||'')&&!/参考|reference/i.test(lang==='en'?(bi.en||''):(bi.ja||''))?tr('（参考）',' (reference)'):''))):unknown]
   ];
   for(const[title,value,badge]of vals){const b=element('div'),v=element('span',value);if(badge)v.prepend(badge,document.createTextNode(' '));if(title)b.append(element('b',title));else b.style.gridTemplateColumns='1fr';b.append(v);d.append(b)}
   if(h?.ja&&!hStatus)addVenueHoursLine(d.children[1],h.ja,vals[1][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
   if(x.foodLastOrder){const lo=x.foodLastOrder,b=d.children[1];b.append(element('small',tr('料理の注文締切：','Food last order: ')+(lang==='en'?lo.en:lo.ja),'hour-date'));if(lo.url&&lo.url!==h?.url){const link=externalLink(lo.url,'料理の注文締切の出典','Food last order source');if(link){link.className='hour-source';b.append(link)}}}
-  if(FAMILY[x.reviewKey]){const fb=element('div');fb.append(element('b',tr('家族連れ','With family')),element('span',lang==='en'?(FAMILY_EN[x.reviewKey]||FAMILY[x.reviewKey]):FAMILY[x.reviewKey]));d.append(fb)}addSource(d.children[1],h,'営業時間の出典：','Hours source: ');
+  if(FAMILY[x.reviewKey]){const fb=element('div');fb.append(element('b',tr('家族連れ','With family')),element('span',lang==='en'?(FAMILY_EN[x.reviewKey]||FAMILY[x.reviewKey]):FAMILY[x.reviewKey]));d.append(fb)}addSource(d.children[1],h,hStatus?(h?.url===x.instagram?'休業情報の出典：':'通常営業時間の出典：'):'営業時間の出典：',hStatus?(h?.url===x.instagram?'Closure source: ':'Regular hours source: '):'Hours source: ');if(hStatus&&x.instagram&&h?.url!==x.instagram&&/公式Instagram/.test(h?.statusJa||'')){const sl=externalLink(x.instagram,'休業情報の出典：店舗公式Instagram','Closure source: Official venue Instagram');if(sl){sl.className='hour-source';d.children[1].append(sl)}}
   if(h?.altUrl){const alt=externalLink(h.altUrl,h.altJa,h.altEn);if(alt){alt.className='hour-source';d.children[1].append(alt)}}
   if(h&&hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)))d.children[1].append(element('small',tr('営業時間の出典は更新から3年超。来店前に要確認。','Hours source is over three years old; confirm before visiting.'),'hour-date'));
   if(smokeText)addSource(d.children[3],si,'喫煙情報の出典：','Smoking source: ');
