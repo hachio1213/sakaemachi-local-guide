@@ -71,11 +71,6 @@ window.STORY_UPDATES = {
   "expiresAt": "2026-12-22T05:00:00+09:00",
   "instagram": "https://www.instagram.com/hiro_moonhop/"
  },
- "c-hitotema": {
-  "checkedAt": "2026-12-21T17:00:00+09:00",
-  "expiresAt": "2026-12-22T05:00:00+09:00",
-  "instagram": "https://www.instagram.com/hitotema2026/"
- },
  "c-1wy29ps": {
   "checkedAt": "2026-12-21T17:00:00+09:00",
   "expiresAt": "2026-12-21T18:41:21+09:00",
@@ -110,11 +105,6 @@ window.STORY_UPDATES = {
   "checkedAt": "2026-12-21T17:00:00+09:00",
   "expiresAt": "2026-12-22T05:00:00+09:00",
   "instagram": "https://www.instagram.com/laforesta0511/"
- },
- "c-lavie": {
-  "checkedAt": "2026-12-21T17:00:00+09:00",
-  "expiresAt": "2026-12-22T05:00:00+09:00",
-  "instagram": "https://www.instagram.com/lavie.cake.patisserie/"
  },
  "c-1ljdc1j": {
   "checkedAt": "2026-12-21T17:00:00+09:00",
