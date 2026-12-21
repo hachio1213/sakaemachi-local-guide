@@ -322,8 +322,11 @@ main .visit-link{min-height:64px!important;padding:10px 12px}
 main .visit-link span{font-size:15px!important}
 /* Scene cards: natural Japanese phrase breaks, balanced mobile grid (2026-12-21) */
 .visit-link .nb{font-style:normal;white-space:nowrap}
+main .visit-link{grid-template-columns:minmax(0,1fr) 14px}
+main .visit-link>span,main .visit-link>small{grid-column:1;min-width:0;overflow-wrap:anywhere}
 main .visit-link>span{line-height:1.3}
 main .visit-link>small{line-height:1.35}
+main .visit-link::after{grid-column:2;justify-self:end}
 @media(max-width:640px){
  .visit-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  main .visit-link{min-height:62px!important;padding:9px 10px}
