@@ -1778,3 +1778,14 @@ body:has(>.sticky-bar){padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 header .visit-links .visit-link.visit-link-wide{grid-column:span 3}
 @media(max-width:900px){header .visit-links .visit-link.visit-link-wide{grid-column:auto}}
 header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:1/-1}
+
+
+/* 2026-12-21 scene long titles: force phrase break on phones.
+   Real-device QA: header cards are not matched by the inline
+   main .visit-link rules, so long titles stayed on one line,
+   ran under the arrow and clipped at the right edge.
+   Each phrase (.nb) becomes its own centred line. */
+@media(max-width:640px){
+  .visit-link.visit-link-long>span{white-space:normal;overflow-wrap:normal}
+  .visit-link.visit-link-long>span .nb{display:block;white-space:nowrap;text-align:center}
+}
