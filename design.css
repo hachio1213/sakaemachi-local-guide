@@ -1778,3 +1778,10 @@ body:has(>.sticky-bar){padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 header .visit-links .visit-link.visit-link-wide{grid-column:span 3}
 @media(max-width:900px){header .visit-links .visit-link.visit-link-wide{grid-column:auto}}
 header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:1/-1}
+
+/* 2026-12-21 15:00 visual QA: with the winter-party card visible
+   (10 scene cards, desktop 4 cols) family span2 + Rapport span3
+   overflowed the last row, leaving black blanks. Family takes one
+   cell so family + Rapport(span3) fill the row; mobile 2-col pairs
+   them, and the winter-hidden rules above still apply. */
+header .visit-links .visit-link.visit-link-family{grid-column:auto}
