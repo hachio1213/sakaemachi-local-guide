@@ -3,225 +3,236 @@
 // instagram はリンク先にする共用／店舗アカウントのみ。スタッフ個人アカウントは情報源として使うがリンク先にしないため、スタッフ個人だけで確認できた店は instagram を持たせずリンクなしバッジにする。
 // バッジは instagram のアカウントの https://www.instagram.com/stories/<アカウント名>/ へリンクする。公式兼用アカウントは共用としてリンク可。
 // キーは店舗の reviewKey（venues.js）。expiresAt は投稿時刻+24時間を上限とし、タイムゾーン未明示の場合は確認時刻+12時間を上限とする。
-// 2026-12-20 18:00確認36件＋19:18再確認で新規9件追加・失効1件削除＝44件。投稿時刻のタイムゾーンがコネクタ返却で明示されないため、expiresAtは確認時刻+12時間を上限とし、それより早い失効見込みのみ投稿時刻換算で短くした。
+// 2026-12-21 17:00確認46件。投稿時刻のタイムゾーンがコネクタ返却で明示されないため、expiresAtは確認時刻+12時間を上限とし、それより早い失効見込みのみ投稿時刻換算で短くした。
 // バッジは確認時刻+24時間と expiresAt の早い方まで表示され、本日定休日・休店中の店を除き検索結果で上位に並ぶ。
 // 更新手順は STORY-BADGE.md を参照。
 window.STORY_UPDATES = {
+ "c-4j8l16": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T17:07:33+09:00",
+  "instagram": "https://www.instagram.com/4banya_motsuyaki_motsuni/"
+ },
+ "c-asobidokoro-kenty": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T22:09:36+09:00",
+  "instagram": "https://www.instagram.com/asobidokoro_kenty_okinawa/"
+ },
+ "c-monkey-kick": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T23:01:57+09:00",
+  "instagram": "https://www.instagram.com/bar.monkeykick/"
+ },
+ "c-1jsnohe": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/bar_stereo/"
+ },
+ "c-13gc99h": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/bistrogloire/"
+ },
+ "c-22moe4": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/charusoba_sakaemachi/"
+ },
+ "c-1cp1yvr": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T22:48:08+09:00"
+ },
+ "c-1o2c25w": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/dancehallsakaba_thankyou/"
+ },
+ "c-kgg7xh": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/densuke.sakaemachi/"
+ },
+ "c-fabmart": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/fabmart.sakaemachi/"
+ },
+ "c-3n8rob": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/harvestmoonmichiko/"
+ },
+ "c-19ye1dr": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/hideya1997/"
+ },
+ "c-t02a39": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/hiro_moonhop/"
+ },
+ "c-hitotema": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/hitotema2026/"
+ },
+ "c-1wy29ps": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T18:41:21+09:00",
+  "instagram": "https://www.instagram.com/inistagram_sakaemachi/"
+ },
+ "c-1havyf6": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T22:55:28+09:00",
+  "instagram": "https://www.instagram.com/kurohige0501/"
+ },
+ "c-y4lnv4": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T01:55:12+09:00",
+  "instagram": "https://www.instagram.com/kohaku2f_naha/"
+ },
+ "c-49w6cv": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/kusawake_yasai/"
+ },
+ "c-2xh4z9": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/kushi.rock.you.sakaemachi/"
+ },
+ "c-8dbemw": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/kushizaru.sakaemachi/"
+ },
+ "c-1rfrxj5": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/laforesta0511/"
+ },
+ "c-lavie": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/lavie.cake.patisserie/"
+ },
+ "c-1ljdc1j": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/michikusa_sakaemachi/"
+ },
+ "c-1cbxkfm": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/momosuke_sakaemachi/"
+ },
+ "c-1dfi9dg": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T21:53:23+09:00",
+  "instagram": "https://www.instagram.com/mora.sakaemachi0502/"
+ },
+ "c-7euc6l": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/mujirushi_naha.syumai/"
+ },
+ "c-spulyv": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/okinawa_soba_day/"
+ },
+ "c-2iq0qe": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/pizza_marutoku_market/"
+ },
+ "c-gwxnw1": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/sakaagari_bakawarai/"
+ },
+ "c-sakaemachi-park": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T21:07:56+09:00",
+  "instagram": "https://www.instagram.com/sakaemachipark/"
+ },
+ "c-mmfxrv": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00"
+ },
+ "c-1p0mlor": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T23:30:05+09:00",
+  "instagram": "https://www.instagram.com/shibahama_whisky/"
+ },
  "c-1jxhnkr": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
   "instagram": "https://www.instagram.com/stand_touhachi/"
  },
  "c-1v19hk": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T19:23:09+09:00",
   "instagram": "https://www.instagram.com/taishuusakaba_yoriai/"
  },
+ "c-takusui": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/taku.sui/"
+ },
+ "c-eb7z6x": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/tamayasakaemchi/"
+ },
+ "c-tenbagel": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/ten.cafe.matcha/"
+ },
  "c-dbuwx3": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T19:32:42+09:00",
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T19:15:37+09:00",
   "instagram": "https://www.instagram.com/tominaga.ramen/"
  },
- "c-2iq0qe": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/pizza_marutoku_market/"
- },
- "c-1ljdc1j": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/michikusa_sakaemachi/"
- },
- "c-49w6cv": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/kusawake_yasai/"
- },
- "c-1dfi9dg": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/mora.sakaemachi0502/"
- },
- "c-mmfxrv": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00"
- },
- "c-1qo14wh": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/umamitasu.naha/"
- },
- "c-1578yjn": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/y.ywaiwai/"
- },
- "c-1fv1m38": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T00:35:46+09:00"
- },
- "c-1havyf6": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T04:12:03+09:00",
-  "instagram": "https://www.instagram.com/kurohige0501/"
- },
- "c-kgg7xh": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/densuke.sakaemachi/"
- },
- "c-3n8rob": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/harvestmoonmichiko/"
- },
- "c-13gc99h": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/bistrogloire/"
- },
- "c-19ye1dr": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/hideya1997/"
- },
- "c-1nbecbk": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/gajimaru_/"
- },
- "c-wxx23t": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T00:09:20+09:00",
-  "instagram": "https://www.instagram.com/uomaru.sakaemachi/"
- },
- "c-1rfrxj5": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T22:55:10+09:00",
-  "instagram": "https://www.instagram.com/laforesta0511/"
- },
- "c-1wy29ps": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/inistagram_sakaemachi/"
- },
- "c-1xhmogz": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/sake_obanzai_nakamura/"
- },
- "c-b89a6r": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/yokazushi.sakaemachi/"
- },
- "c-1o2c25w": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T19:28:36+09:00",
-  "instagram": "https://www.instagram.com/dancehallsakaba_thankyou/"
- },
- "c-2xh4z9": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T20:44:00+09:00",
-  "instagram": "https://www.instagram.com/kushi.rock.you.sakaemachi/"
- },
- "c-y4lnv4": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/kohaku2f_naha/"
- },
- "c-e05pjc": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00"
- },
- "c-gwxnw1": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/sakaagari_bakawarai/"
- },
- "c-spulyv": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/okinawa_soba_day/"
- },
- "c-1cp1yvr": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T23:26:17+09:00",
-  "instagram": "https://www.instagram.com/suisei_okinawa/"
- },
- "c-fabmart": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/fabmart.sakaemachi/"
- },
- "c-ohirugara": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T22:36:25+09:00",
-  "instagram": "https://www.instagram.com/ohirunogara_okinawa/"
- },
- "c-uoran": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
-  "instagram": "https://www.instagram.com/uoran_sakaemachi/"
+ "c-ipukz1": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T20:37:30+09:00",
+  "instagram": "https://www.instagram.com/tomokichi19783/"
  },
  "c-toriaezu": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T17:27:30+09:00",
   "instagram": "https://www.instagram.com/toriaezu_sakaemachi/"
  },
  "c-tsuyonoheya": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-21T06:00:00+09:00",
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
   "instagram": "https://www.instagram.com/tsuyonoheya_karaoke_sakaemachi/"
  },
- "c-monkey-kick": {
-  "checkedAt": "2026-12-20T18:00:00+09:00",
-  "expiresAt": "2026-12-20T20:05:43+09:00",
-  "instagram": "https://www.instagram.com/bar.monkeykick/"
+ "c-1qo14wh": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/umamitasu.naha/"
  },
- "c-7euc6l": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/mujirushi_naha.syumai/"
+ "c-uoran": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/uoran_sakaemachi/"
  },
- "c-1kg18qp": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/hachiroku_86_/"
- },
- "c-4j8l16": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/4banya_motsuyaki_motsuni/"
+ "c-utadokoro-kenty": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-21T18:36:55+09:00",
+  "instagram": "https://www.instagram.com/utadokoro_kenty_okinawa/"
  },
  "c-il20s3": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
   "instagram": "https://www.instagram.com/winebarvinbang/"
  },
- "c-lexp4d": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/suisei_ura_okinawa/"
- },
- "c-cswksb": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/standsuehiro/"
- },
- "c-pw1zf3": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/tsuki_noshita/"
- },
- "c-sakaemachi-park": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/sakaemachipark/"
- },
- "c-1p0mlor": {
-  "checkedAt": "2026-12-20T19:18:00+09:00",
-  "expiresAt": "2026-12-21T07:18:00+09:00",
-  "instagram": "https://www.instagram.com/shibahama_whisky/"
+ "c-b89a6r": {
+  "checkedAt": "2026-12-21T17:00:00+09:00",
+  "expiresAt": "2026-12-22T05:00:00+09:00",
+  "instagram": "https://www.instagram.com/yokazushi.sakaemachi/"
  }
 };
