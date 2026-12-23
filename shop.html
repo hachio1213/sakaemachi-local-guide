@@ -97,7 +97,7 @@ footer a{color:var(--accent)}
 <button type="button" class="sticky-back" id="stickyBack">← <span data-ja="一覧へ戻る" data-en="Back">一覧へ戻る</span></button>
 <a class="sticky-map" id="stickyMap" target="_blank" rel="noopener noreferrer" data-ja="地図を見る" data-en="View map">地図を見る</a>
 </div></nav>
-<script src="venues.js?v=20261223-fabmart"></script>
+<script src="venues.js?v=20261223-2215en"></script>
 <script src="coordinates.js"></script>
 <script>
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ja';
@@ -556,7 +556,10 @@ const shopPhotos=new Map();
 
 // 「居酒屋」は抽象的なので店舗情報では使わず、具体的な料理ジャンルだけを表示する。
 // 根拠のない料理ジャンルは付けず、判断できない店は要確認とする。
+function candidateEn(x){if(x?.en||x?.genreEn)return x;const c=(typeof CANDIDATES!=='undefined'?CANDIDATES:[]).find(y=>(x?.reviewKey&&y.reviewKey===x.reviewKey)||y.name===x?.name);return c||x}
+function venueEnName(x){const c=candidateEn(x);return lang==='en'&&(c?.en||x?.en)?(c.en||x.en):x?.name}
 function cuisineGenreText(x,fallbackGenre){
+ if(lang==='en'){const c=candidateEn(x);if(c?.genreEn)return c.genreEn}
  const raw=String(x?.genre||fallbackGenre||'').normalize('NFKC');
  const drop=new Set(['居酒屋','その他']);
  const tokens=[];
@@ -629,19 +632,19 @@ function renderDetail(){
     const a=element('a',tr('店舗一覧へ戻る','Back to listings'),'back-link');a.href='/';nf.append(a);
     box.append(nf);return;
   }
-  document.title=x.name+tr('｜栄町ローカルガイド',' | Sakaemachi Local Guide');
+  document.title=venueEnName(x)+tr('｜栄町ローカルガイド',' | Sakaemachi Local Guide');
   try{const canon='https://sakaemachi-local-guide.pages.dev/shop?id='+encodeURIComponent(x.reviewKey||'');
-  const desc=x.name+'（那覇・安里 栄町ローカルガイド掲載）。営業時間・定休日、喫煙、決済、平均予算を出典・確認日付きで表示します。来店前に店舗へご確認ください。';
+  const desc=lang==='en'?venueEnName(x)+' in Sakaemachi, Asato, Naha. Hours, smoking, payment and typical budget with sources and review dates. Confirm with the venue before visiting.':x.name+'（那覇・安里 栄町ローカルガイド掲載）。営業時間・定休日、喫煙、決済、平均予算を出典・確認日付きで表示します。来店前に店舗へご確認ください。';
   const setMeta=(a,v,c)=>{let m=document.head.querySelector('meta['+a+'="'+v+'"]');if(!m){m=document.createElement('meta');m.setAttribute(a,v);document.head.append(m)}m.content=c};
   setMeta('name','description',desc);setMeta('property','og:type','website');setMeta('property','og:title',document.title);setMeta('property','og:description',desc);setMeta('property','og:url',canon);setMeta('name','twitter:card','summary');
   let cl=document.head.querySelector('link[rel="canonical"]');if(!cl){cl=document.createElement('link');cl.rel='canonical';document.head.append(cl)}cl.href=canon;
-  const ld={'@context':'https://schema.org','@type':'Restaurant','name':x.name,'url':canon,'inLanguage':'ja'};
+  const ld={'@context':'https://schema.org','@type':'Restaurant','name':venueEnName(x),'alternateName':lang==='en'?x.name:(x.en||undefined),'url':canon,'inLanguage':lang};
   const cuisine=cuisineGenreText(x);if(cuisine&&!cuisine.includes('要確認'))ld.servesCuisine=cuisine;
   if(x.address)ld.address={'@type':'PostalAddress','addressLocality':'那覇市','addressRegion':'沖縄県','streetAddress':x.address};
   const sc=document.createElement('script');sc.type='application/ld+json';sc.textContent=JSON.stringify(ld);document.head.append(sc);}catch(e){}
   const o=x.owner,h=x.hoursInfo,si=x.smokingInfo,pi=candidatePayment(x),bi=x.budgetInfo;
   const unknown=tr('未確認','Unconfirmed');
-  const heading=element('h1',x.name);box.append(venueBanner(x),heading);fetch('/api/reviews?venue='+encodeURIComponent(x.reviewKey||''),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.ok&&j.count>0&&Number.isFinite(j.average)){const avg=Math.round(j.average*10)/10;const span=element('span','','review-rating');span.setAttribute('aria-label',tr('レビュー平均 '+avg.toFixed(1)+'（'+j.count+'件）','Average review '+avg.toFixed(1)+' ('+j.count+')'));span.append(document.createTextNode('★'.repeat(Math.max(1,Math.min(5,Math.round(avg))))+' '+avg.toFixed(1)+' '),element('small','('+j.count+')'));heading.append(span)}}).catch(()=>{});
+  const heading=element('h1',venueEnName(x));box.append(venueBanner(x),heading);fetch('/api/reviews?venue='+encodeURIComponent(x.reviewKey||''),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.ok&&j.count>0&&Number.isFinite(j.average)){const avg=Math.round(j.average*10)/10;const span=element('span','','review-rating');span.setAttribute('aria-label',tr('レビュー平均 '+avg.toFixed(1)+'（'+j.count+'件）','Average review '+avg.toFixed(1)+' ('+j.count+')'));span.append(document.createTextNode('★'.repeat(Math.max(1,Math.min(5,Math.round(avg))))+' '+avg.toFixed(1)+' '),element('small','('+j.count+')'));heading.append(span)}}).catch(()=>{});
   const badges=element('div','','badges');
   const st=openStateBadge(x);
   badges.append(element('span',st.text,'badge '+st.cls));
@@ -724,7 +727,7 @@ function renderDetail(){
   const share=element('button',tr('共有する','Share'),'share-btn');share.type='button';
   const shareStatus=element('p','','share-status');shareStatus.setAttribute('role','status');shareStatus.setAttribute('aria-live','polite');
   share.onclick=async()=>{
-    const shareData={title:x.name+tr('｜栄町ローカルガイド',' | Sakaemachi Local Guide'),url:shareUrl};
+    const shareData={title:venueEnName(x)+tr('｜栄町ローカルガイド',' | Sakaemachi Local Guide'),url:shareUrl};
     try{
       if(navigator.share){await navigator.share(shareData)}
       else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(shareUrl);shareStatus.textContent=tr('リンクをコピーしました','Link copied')}
@@ -752,7 +755,7 @@ function renderDetail(){
     .sort((a,b)=>b.score-a.score||a.v.name.localeCompare(b.v.name,'ja')).slice(0,4);
   if(related.length){const relBox=element('div','','related-venues');relBox.append(element('h2',tr('関連店舗','Related places')));
     const relList=element('ul','','related-list');
-    for(const {v} of related){const li=document.createElement('li');const a=element('a',v.name);a.href='/shop?id='+encodeURIComponent(v.reviewKey);li.append(a);if(v.genre)li.append(element('small',' '+v.genre));relList.append(li)}
+    for(const {v} of related){const li=document.createElement('li');const a=element('a',venueEnName(v));a.href='/shop?id='+encodeURIComponent(v.reviewKey)+(lang==='en'?'&lang=en':'');li.append(a);const vg=lang==='en'?(v.genreEn||v.genre):v.genre;if(vg)li.append(element('small',' '+vg));relList.append(li)}
     relBox.append(relList);box.append(relBox)}
   box.append(element('p',tr('情報が違う・古い場合は、','If anything looks wrong or outdated, '),'check-note'));
   const corr=element('a',tr('掲載リクエスト・情報修正からお知らせください','let us know via the correction form'));corr.href='/#correction';corr.className='hour-source';box.lastChild.append(corr);
