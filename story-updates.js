@@ -187,11 +187,6 @@ window.STORY_UPDATES = {
   "expiresAt": "2026-12-24T09:30:00+09:00",
   "instagram": "https://www.instagram.com/taku.sui/"
  },
- "c-fabmart": {
-  "checkedAt": "2026-12-23T21:30:00+09:00",
-  "expiresAt": "2026-12-24T09:30:00+09:00",
-  "instagram": "https://www.instagram.com/fabmart.sakaemachi/"
- },
  "c-uoran": {
   "checkedAt": "2026-12-23T21:30:00+09:00",
   "expiresAt": "2026-12-24T09:30:00+09:00",
