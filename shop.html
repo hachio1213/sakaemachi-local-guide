@@ -100,7 +100,7 @@ footer a{color:var(--accent)}
 <script src="venues.js?v=20261224-1702"></script>
 <script src="coordinates.js"></script>
 <script>
-let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ja';
+let lang=(()=>{const p=new URLSearchParams(location.search).get('lang');if(p==='en'||p==='ja'){try{localStorage.setItem('sakaemachi-lang',p)}catch(e){}return p}try{return localStorage.getItem('sakaemachi-lang')==='en'?'en':'ja'}catch(e){return 'ja'}})();
 const $=id=>document.getElementById(id),tr=(a,b)=>lang==='ja'?a:b;
 const FAMILY={'c-vs21mf':'お子様連れOK・全席禁煙（店舗公式サイト、2026-12-18確認）','c-49w6cv':'お子様連れOK（20時まで）・子連れは店内席（2026-12-18確認）','c-n0wx6e':'お子様連れOK・店内禁煙（2026-12-18確認）','c-2iq0qe':'要確認：お子様連れOKと掲載（1階禁煙席のみ・2階利用不可、喫煙区分は要公式確認）（2026-12-18確認）','c-5w5ysg':'要確認：お子様連れOKと掲載・座敷あり（喫煙区分は情報相違・要店舗確認）（2026-12-18確認）','c-2xh4z9':'条件によって可・要確認（運営者確認、2026-12-18）。小さすぎなければ入れる場合があります。年齢の目安は未確認で、乳幼児の入店を保証するものではありません。年齢・人数は来店前に店舗へご確認ください','c-da2pkh':'お子様連れ歓迎・子連れは店内席（2026-12-18確認）','c-b89a6r':'要確認：お子様連れOK・全席禁煙と掲載（要公式確認）（2026-12-18確認）'};
 const FAMILY_EN={'c-vs21mf':'Children welcome; fully non-smoking (official venue site, checked 2026-12-18)','c-49w6cv':'Children welcome until 20:00; indoor seats for families (checked 2026-12-18)','c-n0wx6e':'Children welcome; non-smoking indoors (checked 2026-12-18)','c-2iq0qe':'To confirm: listed as children welcome on the 1F non-smoking floor only; 2F not available; smoking arrangement needs official confirmation (checked 2026-12-18)','c-5w5ysg':'To confirm: listed as children welcome; tatami seating available; listed as fully non-smoking indoors with an outdoor smoking area; needs official confirmation (checked 2026-12-18)','c-2xh4z9':'To confirm: children who are not too small may enter (operator-confirmed, 2026-12-18; no confirmed age guideline, infants/toddlers are not guaranteed). Please check age and party size with the venue before visiting','c-da2pkh':'Children welcome; indoor seats for families (checked 2026-12-18)','c-b89a6r':'To confirm: listed as children welcome and fully non-smoking; needs official confirmation (checked 2026-12-18)'};
@@ -620,6 +620,7 @@ function renderDetail(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-ja]').forEach(e=>e.textContent=e.dataset[lang]);
   for(const id of['ja','en']){$(id).classList.toggle('active',id===lang);$(id).setAttribute('aria-pressed',String(id===lang))}
+  $('backTop').href=lang==='en'?'/?lang=en':'/';
   const id=new URLSearchParams(location.search).get('id');
   const x=CANDIDATES.find(v=>v.reviewKey===id);
   const box=$('detail');box.replaceChildren();
@@ -629,7 +630,7 @@ function renderDetail(){
     const nf=element('div','','not-found');
     nf.append(element('h1',tr('店舗が見つかりませんでした','Venue not found')),
       element('p',tr('URLが変わったか、掲載が終了した可能性があります。一覧から探し直してください。','The URL may have changed or the listing may have ended. Please search again from the listings.')));
-    const a=element('a',tr('店舗一覧へ戻る','Back to listings'),'back-link');a.href='/';nf.append(a);
+    const a=element('a',tr('店舗一覧へ戻る','Back to listings'),'back-link');a.href=lang==='en'?'/?lang=en':'/';nf.append(a);
     box.append(nf);return;
   }
   document.title=venueEnName(x)+tr('｜栄町ローカルガイド',' | Sakaemachi Local Guide');
@@ -760,12 +761,13 @@ function renderDetail(){
   box.append(element('p',tr('情報が違う・古い場合は、','If anything looks wrong or outdated, '),'check-note'));
   const corr=element('a',tr('掲載リクエスト・情報修正からお知らせください','let us know via the correction form'));corr.href='/#correction';corr.className='hour-source';box.lastChild.append(corr);
 }
-function goBack(){if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1)history.back();else location.href='/'}
+function goBack(){if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1)history.back();else location.href=lang==='en'?'/?lang=en':'/'}
 $('backTop').addEventListener('click',e=>{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}});
 $('stickyBack').onclick=goBack;
-$('ja').onclick=()=>{lang='ja';renderDetail()};
-$('en').onclick=()=>{lang='en';renderDetail()};
+$('ja').onclick=()=>{lang='ja';try{localStorage.setItem('sakaemachi-lang','ja')}catch(e){}renderDetail()};
+$('en').onclick=()=>{lang='en';try{localStorage.setItem('sakaemachi-lang','en')}catch(e){}renderDetail()};
 renderDetail();
+window.addEventListener('pageshow',()=>{try{const s=localStorage.getItem('sakaemachi-lang');if((s==='en'||s==='ja')&&s!==lang){lang=s;renderDetail()}}catch(e){}});
 let shopJstDay=jstParts(new Date()).key;setInterval(()=>{if(jstParts(new Date()).key!==shopJstDay){location.reload();return}document.querySelectorAll('.venue-hours-line').forEach(line=>setVenueHoursLine(line,new Date()))},60000);
 </script>
 </body></html>
