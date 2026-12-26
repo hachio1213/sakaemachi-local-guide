@@ -97,7 +97,7 @@ footer a{color:var(--accent)}
 <button type="button" class="sticky-back" id="stickyBack">← <span data-ja="一覧へ戻る" data-en="Back">一覧へ戻る</span></button>
 <a class="sticky-map" id="stickyMap" target="_blank" rel="noopener noreferrer" data-ja="地図を見る" data-en="View map">地図を見る</a>
 </div></nav>
-<script src="venues.js?v=20261226-1702"></script>
+<script src="venues.js?v=20261226-2113"></script>
 <script src="coordinates.js"></script>
 <script>
 let lang=(()=>{const p=new URLSearchParams(location.search).get('lang');if(p==='en'||p==='ja'){try{localStorage.setItem('sakaemachi-lang',p)}catch(e){}return p}try{return localStorage.getItem('sakaemachi-lang')==='en'?'en':'ja'}catch(e){return 'ja'}})();
@@ -111,6 +111,8 @@ const areaLabels={'場内':['場内（市場の中）','Inside the market'],'場
 function cleanDisplay(s){if(typeof s!=='string')return s;return s.replace(/／/g,'、').replace(/ \/ /g,' · ').replace(/（([^）]*)）/g,'・$1').replace(/\(([^)]*)\)/g,', $1').replace(/。・/g,'。').replace(/・・+/g,'・').replace(/、、+/g,'、').replace(/^・/,'').replace(/・$/,'')}
 function element(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=cleanDisplay(text);if(cls)e.className=cls;return e}
 function externalLink(url,ja,en){if(!url||!url.startsWith('https://'))return null;const a=element('a',tr(ja,en));a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function googleMapsHref(x){return /^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+$/.test(x.googleMapsUrl||'')?x.googleMapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+' '+(x.address||''))}
+function addressValue(x){if(lang!=='en'||!x.address)return x.address||tr('未確認','Unconfirmed');const a=element('a','Open in Google Maps ↗');a.href=googleMapsHref(x);a.target='_blank';a.rel='noopener noreferrer';return a}
 
 const mapRows=new Map();
 function candidatePayment(x){if(x.paymentFallback&&!['official','provided','conflict'].includes(x.paymentInfo?.kind))return {methods:['cash'],ja:'要確認（現金のみの可能性）',en:'Check before visiting (possibly cash only)',kind:'tentative',sourceName:'ガイドの暫定設定',sourceEn:'Provisional guide setting'};const o=x.owner,pi=x.paymentInfo;if(pi?.kind==='provided'||pi?.kind==='official'||pi?.supplementOwner||!(o?.payJa||o?.payEn||o?.payment?.length))return pi;return {methods:o.payment||[],ja:o.payJa,en:o.payEn,url:o.url,sourceName:o.sourceKind==='Instagram'?'店舗公式Instagram':'店舗発信情報',sourceEn:o.sourceKind==='Instagram'?'Official venue Instagram':'Owner-published information',checked:o.checked,kind:'owner'}}
@@ -660,12 +662,12 @@ function renderDetail(){
   const vals=[
     [tr('料理ジャンル','Cuisine'),cuisineGenreText(x)],
     [tr('本日の営業時間','Today\'s hours'),(lang==='en'?hStatus?.en:hStatus?.ja)||(lang==='en'?h?.en:h?.ja)||unknown],
-    [tr('住所','Address'),x.address||unknown],
+    [tr('住所','Address'),addressValue(x)],
     ...(smokeText?[[tr('喫煙','Smoking'),smokeText]]:[]),
     [tr('決済','Payment'),paymentDisplayText(pi),paymentBadge(pi)],
     [tr('平均予算 1人あたり','Typical budget per person'),bi?(budgetDisplayText(bi)+(bi.menuEstimate?(bi.menuEstimate.method==='fixedSet'?tr('（条件付きセット価格）',' (set-price example with conditions)'):bi.menuEstimate.method==='threeDrinks'?tr('（お酒3杯＋チャージの試算）',' (3 drinks + cover estimate)'):tr('（2杯・2品のメニュー試算）',' (2 drinks + 2 dishes estimate)')):(bi.kind==='provided'?tr('（提供情報）',' (supplied budget)'):bi.kind==='reference'&&/〜/.test(bi.ja||'')&&!/参考|reference/i.test(lang==='en'?(bi.en||''):(bi.ja||''))?tr('（参考）',' (reference)'):''))):unknown]
   ];
-  for(const[title,value,badge]of vals){const b=element('div'),v=element('span',value);if(badge)v.prepend(badge,document.createTextNode(' '));if(title)b.append(element('b',title));else b.style.gridTemplateColumns='1fr';b.append(v);d.append(b)}
+  for(const[title,value,badge]of vals){const b=element('div'),v=element('span',typeof value==='string'?value:'');if(value instanceof Node)v.append(value);if(badge)v.prepend(badge,document.createTextNode(' '));if(title)b.append(element('b',title));else b.style.gridTemplateColumns='1fr';b.append(v);d.append(b)}
   if(h?.ja&&!hStatus)addVenueHoursLine(d.children[1],h.ja,vals[1][1],hoursSourceOlderThanThreeYears(h.sourceUpdated||(!h.url||h.url===o?.url?o?.sourceUpdated:null)));
   if(x.foodLastOrder){const lo=x.foodLastOrder,b=d.children[1];b.append(element('small',tr('料理の注文締切：','Food last order: ')+(lang==='en'?lo.en:lo.ja),'hour-date'));if(lo.url&&lo.url!==h?.url){const link=externalLink(lo.url,'料理の注文締切の出典','Food last order source');if(link){link.className='hour-source';b.append(link)}}}
   if(FAMILY[x.reviewKey]){const fb=element('div');fb.append(element('b',tr('家族連れ','With family')),element('span',lang==='en'?(FAMILY_EN[x.reviewKey]||FAMILY[x.reviewKey]):FAMILY[x.reviewKey]));d.append(fb)}addSource(d.children[1],h,hStatus?(h?.url===x.instagram?'休業情報の出典：':'通常営業時間の出典：'):'営業時間の出典：',hStatus?(h?.url===x.instagram?'Closure source: ':'Regular hours source: '):'Hours source: ');if(hStatus&&x.instagram&&h?.url!==x.instagram&&/公式Instagram/.test(h?.statusJa||'')){const sl=externalLink(x.instagram,'休業情報の出典：店舗公式Instagram','Closure source: Official venue Instagram');if(sl){sl.className='hour-source';d.children[1].append(sl)}}
@@ -715,14 +717,14 @@ function renderDetail(){
     if(cl)credit.append(cl);
     mapSec.append(credit);
   }else{
-    mapSec.append(element('p',tr('住所：','Address: ')+(x.address||unknown)+tr('。地図上の位置は未確認のため、ピンは表示していません。下の「Googleマップで開く」からご確認ください。','. Map position is unconfirmed, so no pin is shown. Use the Google Maps link below.'),'shop-map-note'));
+    mapSec.append(element('p',lang==='en'?(x.address?'Map position is unconfirmed, so no pin is shown. Use the Open in Google Maps link in the Address row above.':'Map position is unconfirmed, so no pin is shown. Use the Google Maps link below.'):'住所：'+(x.address||unknown)+'。地図上の位置は未確認のため、ピンは表示していません。下の「Googleマップで開く」からご確認ください。','shop-map-note'));
   }
   box.append(mapSec);
-  const mapUrl=/^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+$/.test(x.googleMapsUrl||'')?x.googleMapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+' '+x.address);
+  const mapUrl=googleMapsHref(x);
   const actions=element('div','','actions');
   const ri=x.reservationInfo;
   if(ri&&ri.url&&ri.url.startsWith('https://')){const r=element('a',tr('ネット予約（'+ri.siteJa+'）↗','Book online ('+(ri.siteEn||ri.siteJa)+') ↗'),'reservation-btn');r.href=ri.url;r.target='_blank';r.rel='noopener noreferrer';r.setAttribute('aria-label',x.name+' '+tr('ネット予約（'+ri.siteJa+'・外部サイト）','Book online ('+(ri.siteEn||ri.siteJa)+', external site)'));actions.append(r)}
-  const map=element('a',tr('Googleマップで開く','Open in Google Maps'),'map-btn');map.href=mapUrl;map.target='_blank';map.rel='noopener noreferrer';actions.append(map);
+  if(lang!=='en'||!x.address){const map=element('a',tr('Googleマップで開く','Open in Google Maps'),'map-btn');map.href=mapUrl;map.target='_blank';map.rel='noopener noreferrer';actions.append(map);}
   if(Object.hasOwn(SHOP_GUIDE_PAGES,x.name)){const g=element('a',tr('店舗別ガイドも見る','See the venue guide page'),'guide-btn');g.href=SHOP_GUIDE_PAGES[x.name];actions.append(g)}
   const shareUrl='https://sakaemachi-local-guide.pages.dev/shop?id='+encodeURIComponent(x.reviewKey||'');
   const share=element('button',tr('共有する','Share'),'share-btn');share.type='button';
@@ -742,7 +744,7 @@ function renderDetail(){
   actions.append(share);
   box.append(actions,shareStatus);
   if(ri&&ri.url)box.append(element('p',tr('ネット予約の受付状況は予約サイトでご確認ください（'+ri.siteJa+'・2026-12-18確認）。','Check current availability on the booking site ('+(ri.siteEn||ri.siteJa)+', checked 2026-12-18).'),'reservation-note'));
-  $('stickyMap').href='#map';$('stickyMap').removeAttribute('target');$('stickyBar').hidden=false;document.body.style.paddingBottom='';
+  $('stickyMap').href='#map';$('stickyMap').removeAttribute('target');const hideStickyMap=lang==='en'&&!!x.address;$('stickyMap').hidden=hideStickyMap;$('stickyMap').style.display=hideStickyMap?'none':'';$('stickyMap').parentElement.style.gridTemplateColumns=hideStickyMap?'1fr':'';$('stickyBar').hidden=false;document.body.style.paddingBottom='';
   const links=element('div','','source-links');
   if(x.instagram&&x.instagram!==o?.url)links.append(externalLink(x.instagram,x.name==='ウラ酔醒'?'Instagram投稿':'Instagram（店舗案内リンク）',x.name==='ウラ酔醒'?'Instagram post':'Instagram (listed account)'));
   if(x.menuUrl&&x.outsideUrl===x.menuUrl)links.append(externalLink(x.menuUrl,'メニュー・外観写真','Menu & storefront photos'));
