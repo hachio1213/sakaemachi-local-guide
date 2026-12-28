@@ -1789,3 +1789,50 @@ header .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wid
   .visit-link.visit-link-long>span{white-space:normal;overflow-wrap:normal}
   .visit-link.visit-link-long>span .nb{display:block;white-space:nowrap;text-align:center}
 }
+
+/* 2026-12-28 display-fix batch (approval C, display only).
+   1) Payment pill sat flush against the following sentence
+      (「決済未確認現金のみの可能性」): give the pill a real gap.
+   2) Long payment sentences must wrap fully, never clip: phrase-aware
+      breaking and pretty wrapping on detail values.
+   3) Filter labels broke mid-word (加熱式・電子タ／バコのみ): phrase-aware
+      breaking on check labels and the filter summary hint.
+   4) Scene cards were uneven: an old inline nth-child(7) rule made the
+      7th card (now the winter-party card) full width on desktop, leaving
+      a half-empty row, and family/Rapport widths disagreed. Definitive
+      grid (note: .visit-links is inside <main>, not <header>, so the
+      old header-scoped rules never matched): desktop 4 cols with
+      family+Rapport spanning 2 each while the winter card shows (10 cards); phone 2 cols, all equal. After the
+      winter card hides (9 cards) Rapport takes the full last row. */
+/* :only-child cannot be used here: the following sentence is a text node,
+   so the pill is always the only element child. Symmetric margins keep a
+   lone pill centred and still open a gap before the sentence. */
+.pay-badge{margin-inline:.3em}
+#cards .details>div>span,#candidateCards .details>div>span,.details>div>span{
+  word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;text-wrap:pretty}
+.check-text,.filter-summary-hint,.visit-link span,.visit-link small{
+  word-break:auto-phrase;line-break:strict}
+.check-row{min-width:0}
+body .visit-links .visit-link:nth-child(7){grid-column:auto}
+body .visit-links .visit-link.visit-link-family{grid-column:span 2}
+body .visit-links .visit-link.visit-link-wide{grid-column:span 2}
+body .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-family{grid-column:auto}
+body .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:1/-1}
+@media(max-width:900px){
+  body .visit-links .visit-link.visit-link-family{grid-column:auto}
+  body .visit-links .visit-link.visit-link-wide{grid-column:auto}
+  body .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{grid-column:1/-1}
+}
+/* Phone filter labels: two columns at 375px still broke labels mid-word
+   (電子マ／ネー可, ネット予／約可) even with phrase-aware breaking, so the
+   short option groups go one column like the existing 320px layout.
+   Cuisine keeps two columns inside its own scroll area. */
+@media(max-width:640px){
+  #boxSmoke .check-list,#boxPay .check-list,#boxReserve .check-list,
+  #boxType .check-list{grid-template-columns:minmax(0,1fr)}
+  .check-text{text-align:left}
+}
+/* EN search placeholder clipped at phone width ("Search name or cuisin"). */
+@media(max-width:640px){
+  html[lang="en"] .hero .query-search #q::placeholder{font-size:13.5px;letter-spacing:0}
+}

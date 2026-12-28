@@ -74,7 +74,7 @@ footer a{color:var(--accent)}
 .shop-map-credit{font-size:11px;color:var(--muted);margin:2px 0 0}
 .shop-map-credit a{color:var(--link)}
 @media (max-width:420px){.details>div{grid-template-columns:5.4em minmax(0,1fr)}}
-</style><link rel="stylesheet" href="design.css?v=20261220-15"><script defer src="/analytics.js"></script></head>
+</style><link rel="stylesheet" href="design.css?v=20261228-display"><script defer src="/analytics.js"></script></head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="/">SAKAEMACHI <span>LOCAL GUIDE</span></a>
@@ -87,10 +87,10 @@ footer a{color:var(--accent)}
 <footer><div class="wrap">
 <strong>SAKAEMACHI LOCAL GUIDE</strong>
 <p data-ja="当サイトは独立した非公式ガイドであり、各店舗・栄町市場とは関係ありません。掲載情報は変わることがあります。来店前に店舗へご確認ください。" data-en="This is an independent, unofficial guide, not affiliated with any venue or Sakaemachi Market. Details may change; confirm with the venue before visiting.">当サイトは独立した非公式ガイドであり、各店舗・栄町市場とは関係ありません。掲載情報は変わることがあります。来店前に店舗へご確認ください。</p>
-<p><span data-ja="修正・削除依頼：" data-en="Corrections and removal requests: ">修正・削除依頼：</span><a href="mailto:sakaemachi-guide@muse.ai">sakaemachi-guide@muse.ai</a></p>
+<p><span data-ja="修正・削除依頼：" data-en="Corrections and removal requests:&nbsp;">修正・削除依頼：</span><a href="mailto:sakaemachi-guide@muse.ai">sakaemachi-guide@muse.ai</a></p>
 <p data-ja="20歳未満の飲酒は法律で禁止されています。" data-en="Drinking alcohol under the age of 20 is prohibited by law in Japan.">20歳未満の飲酒は法律で禁止されています。</p>
 <p data-ja="写真のない店舗は、ジャンル名の帯で表示しています。" data-en="Venues without a photo are shown with a genre banner instead.">写真のない店舗は、ジャンル名の帯で表示しています。</p>
-<p><span data-ja="運営者：" data-en="Operator: ">運営者：</span>M&amp;H · <a href="/privacy.html" data-ja="プライバシーポリシー" data-en="Privacy policy">プライバシーポリシー</a> · <a href="/#correction" data-ja="掲載リクエスト・情報修正" data-en="Listing requests & corrections">掲載リクエスト・情報修正</a></p>
+<p><span data-ja="運営者：" data-en="Operator:&nbsp;">運営者：</span>M&amp;H · <a href="/privacy.html" data-ja="プライバシーポリシー" data-en="Privacy policy">プライバシーポリシー</a> · <a href="/#correction" data-ja="掲載リクエスト・情報修正" data-en="Listing requests & corrections">掲載リクエスト・情報修正</a></p>
 <p>© 2026 M&amp;H</p>
 </div></footer>
 <nav class="sticky-bar" id="stickyBar" aria-label="Actions"><div class="sticky-inner">
@@ -108,7 +108,7 @@ const payments={cash:['現金','Cash'],card:['カード','Card'],qr:['QR決済',
 const cats={izakaya:['居酒屋','Izakaya'],restaurant:['飲食店','Restaurant'],bar:['バー','Bar']};
 const label=x=>x?x[lang==='ja'?0:1]:tr('未確認','Unconfirmed');
 const areaLabels={'場内':['場内（市場の中）','Inside the market'],'場外':['場外（入口まわり）','Just outside the market'],'周辺':['周辺の通り','Nearby streets']};
-function cleanDisplay(s){if(typeof s!=='string')return s;return s.replace(/／/g,'、').replace(/ \/ /g,' · ').replace(/（([^）]*)）/g,'・$1').replace(/\(([^)]*)\)/g,', $1').replace(/。・/g,'。').replace(/・・+/g,'・').replace(/、、+/g,'、').replace(/^・/,'').replace(/・$/,'')}
+function cleanDisplay(s){if(typeof s!=='string')return s;if(lang==='en')return s.replace(/／/g,' / ').replace(/ \/ /g,' · ').replace(/\s*[（(]([^）)]*)[）)]/g,', $1').replace(/\s+,/g,',').replace(/,\s*,/g,',').replace(/\s+\./g,'.').replace(/^,\s*/,'');return s.replace(/／/g,'、').replace(/ \/ /g,' · ').replace(/\s*（([^）]*)）/g,'・$1').replace(/\s*\(([^)]*)\)/g,'・$1').replace(/。・/g,'。').replace(/・・+/g,'・').replace(/、、+/g,'、').replace(/^・/,'').replace(/・$/,'')}
 function element(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=cleanDisplay(text);if(cls)e.className=cls;return e}
 function externalLink(url,ja,en){if(!url||!url.startsWith('https://'))return null;const a=element('a',tr(ja,en));a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function googleMapsHref(x){return /^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+$/.test(x.googleMapsUrl||'')?x.googleMapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+' '+(x.address||''))}
@@ -235,9 +235,25 @@ function sameSlots(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function parseWeeklyHours(input){
  if(!input)return null;
  const raw=String(input).normalize('NFKC');
- // Genuinely conflicting or vague regular hours stay unconfirmed.
- if(/別媒体では|別情報では|時間変動|時間変更|夕方開店|現在は要確認|不定期/.test(raw))return null;
- if(/情報相違/.test(raw)&&!/^[\s\S]*[日月火水木金土]曜ランチは情報相違[\s\S]*$/.test(raw))return null;
+ // Genuinely conflicting or vague regular hours stay unconfirmed, but an
+ // explicit date-specific announcement (e.g. 2026年12月27日は営業告知 on a
+ // venue whose regular days are 不定期) still counts for that date only.
+ if(/別媒体では|別情報では|時間変動|時間変更|夕方開店|現在は要確認|不定期/.test(raw)
+   ||(/情報相違/.test(raw)&&!/^[\s\S]*[日月火水木金土]曜ランチは情報相違[\s\S]*$/.test(raw))){
+  const special={};
+  for(const piece of raw.replace(/\([^)]*\)/g,'').split(/\/|。/)){
+   const m=piece.trim().match(/^(\d{4})年(\d{1,2})月(\d{1,2})日は(.+)$/);
+   if(!m)continue;
+   const key=m[1]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0'),body=m[4].trim();
+   if(/^(?:臨時)?休業|休み/.test(body))special[key]=[];
+   else if(/貸切/.test(body))special[key]='private';
+   else if(/営業告知/.test(body))special[key]='open-note';
+   else if(/未確認/.test(body))special[key]='unknown-note';
+   else{const slots=parseSlotsText(body);if(slots)special[key]=slots}
+  }
+  if(!Object.keys(special).length)return null;
+  return {week:Array.from({length:7},()=>null),special,monthlyClosed:new Set(),specialClosedMD:new Set(),nthClosed:[],closedOverridesHoliday:new Set()};
+ }
  const text=raw.replace(/\([^)]*\)/g,'');
  const week=Array.from({length:7},()=>null),closed=new Set(),unknown=new Set();
  const sched={week,holiday:undefined,holidayEve:undefined,special:{},monthlyClosed:new Set(),specialClosedMD:new Set(),
@@ -488,6 +504,7 @@ function venueHoursState(sched,now=new Date()){
  // Early morning with yesterday's closing time unconfirmed: cannot judge.
  if(minute<360&&(yesterday===null||yesterday===undefined||typeof yesterday==='string'||(Array.isArray(yesterday)&&yesterday.some(([,b])=>b===null))))return null;
  if(today===null||today===undefined)return null;
+ if(today==='open-note')return {kind:'open-note'};
  if(typeof today==='string')return {kind:'closed'};
  if(!today.length)return {kind:'day-off'};
  const next=today.find(([a])=>a>minute);
