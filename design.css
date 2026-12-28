@@ -1836,3 +1836,7 @@ body .visit-links:has(>[data-winter-party][hidden]) .visit-link.visit-link-wide{
 @media(max-width:640px){
   html[lang="en"] .hero .query-search #q::placeholder{font-size:13.5px;letter-spacing:0}
 }
+
+/* 2026-12-28 device-check fixes: phrase chunks must not break mid-phrase */
+.visit-link .nb{white-space:nowrap}
+.visit-link span,.visit-link small{word-break:auto-phrase;line-break:strict;overflow-wrap:break-word}

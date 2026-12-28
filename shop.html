@@ -8,7 +8,7 @@
 <style>
 :root{--ink:#332519;--deep:#25251b;--bg:#fff8ed;--surface:#fffdf8;--line:#e9d7bc;--accent:#ffd084;--muted:#625347;--link:#763216;--red:#86352e;--rose:#f7e8e2;--ok:#2e6b3e;--okbg:#e3f0e4;--warn:#8a5a12;--warnbg:#fbf0d3;--closed:#8a2f28;--closedbg:#f7e3df}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif;overflow-wrap:anywhere;padding-bottom:84px}
+html{scroll-padding-bottom:96px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif;overflow-wrap:anywhere;padding-bottom:84px}
 .wrap{max-width:760px;margin:auto;padding-inline:clamp(14px,4vw,28px)}
 header,footer{background:var(--deep);color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0}
@@ -58,7 +58,7 @@ h2{font-size:17px;margin:22px 0 8px}
 .actions .reservation-btn{background:#1a1a1a;color:#e8c87a;border:1px solid #c9a45c}
 .reservation-note{font-size:12px;color:var(--muted);margin-top:8px}
 .not-found{text-align:center;padding:36px 10px}
-.sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fffdf8f2;backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px clamp(14px,4vw,28px) calc(10px + env(safe-area-inset-bottom))}
+.sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:10;transition:transform .25s ease}.sticky-bar.bar-hidden{transform:translateY(110%)}h2,.details>div{scroll-margin-bottom:96px}.sticky-bar{background:#fffdf8f2;backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px clamp(14px,4vw,28px) calc(10px + env(safe-area-inset-bottom))}
 .sticky-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 .sticky-inner a,.sticky-inner button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;font:inherit;font-weight:850;font-size:15px;text-decoration:none;cursor:pointer}
 .sticky-back{border:1px solid var(--line);background:#fff;color:var(--link)}
@@ -69,12 +69,12 @@ footer a{color:var(--accent)}
 .shop-map{margin-top:18px}
 .shop-map-frame{position:relative;height:280px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e5e5de}
 .shop-map-frame img{position:absolute;width:256px;height:256px}
-.shop-map-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px #0006);pointer-events:none}
+.shop-map-pin{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-100%) rotate(-45deg);background:#c0392b;border:3px solid #fff;border-radius:50% 50% 50% 0;box-shadow:0 2px 6px #0007;pointer-events:none}.shop-map-pin::after{content:"";position:absolute;inset:6px;background:#fff;border-radius:50%}
 .shop-map-note{font-size:12px;color:var(--muted);margin:6px 0 0}
 .shop-map-credit{font-size:11px;color:var(--muted);margin:2px 0 0}
 .shop-map-credit a{color:var(--link)}
 @media (max-width:420px){.details>div{grid-template-columns:5.4em minmax(0,1fr)}}
-</style><link rel="stylesheet" href="design.css?v=20261228-display"><script defer src="/analytics.js"></script></head>
+</style><link rel="stylesheet" href="design.css?v=20261228-devicefix"><script defer src="/analytics.js"></script></head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="/">SAKAEMACHI <span>LOCAL GUIDE</span></a>
@@ -723,7 +723,7 @@ function renderDetail(){
       img.style.left='calc(50% + '+(tx*256-left-W/2)+'px)';img.style.top=(ty*256-top)+'px';
       frame.append(img);
     }
-    frame.append(element('span','📍','shop-map-pin'));
+    const pin=element('span','','shop-map-pin');pin.setAttribute('aria-hidden','true');frame.append(pin);
     mapSec.append(frame);
     const prec=coord[2]==='p'?tr('ピンは親番地の目安位置です。市場内の個別店舗の正確な位置ではありません。','The pin shows the parent address area, not the exact spot inside the market.')
       :coord[2]==='c'?tr('ピンの位置は要確認です。住所の目安としてご覧ください。','Pin location needs confirmation; treat it as an approximate address guide.')
@@ -789,4 +789,5 @@ renderDetail();
 window.addEventListener('pageshow',()=>{try{const s=localStorage.getItem('sakaemachi-lang');if((s==='en'||s==='ja')&&s!==lang){lang=s;renderDetail()}}catch(e){}});
 let shopJstDay=jstParts(new Date()).key;setInterval(()=>{if(jstParts(new Date()).key!==shopJstDay){location.reload();return}document.querySelectorAll('.venue-hours-line').forEach(line=>setVenueHoursLine(line,new Date()))},60000);
 </script>
+<script>(()=>{const bar=document.getElementById('stickyBar');if(!bar)return;let lastY=window.scrollY;const onScroll=()=>{const y=window.scrollY,nearBottom=window.innerHeight+y>=document.documentElement.scrollHeight-160;if(y<120||nearBottom||y<lastY-4)bar.classList.remove('bar-hidden');else if(y>lastY+4)bar.classList.add('bar-hidden');lastY=y};window.addEventListener('scroll',onScroll,{passive:true});bar.addEventListener('focusin',()=>bar.classList.remove('bar-hidden'))})();</script>
 </body></html>
