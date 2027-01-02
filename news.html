@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- フェーズA先行構築: 本番サイトから参照されず、検索エンジンにも載せない。本番反映・公開は別途個別承認。 -->
+<meta name="robots" content="noindex,nofollow">
+<title>栄町の最新情報｜栄町ローカルガイド</title>
+<link rel="stylesheet" href="news.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>栄町の最新情報</h1>
+  <p class="lead">新規掲載・営業時間の変更・臨時休業・イベントなど、確認できた情報だけをお知らせします。</p>
+  <ul class="chips" id="chips" aria-label="情報の種類で絞り込む"></ul>
+  <section id="list" aria-live="polite"></section>
+  <button class="archive-toggle" id="archive-toggle" type="button" aria-pressed="false">終了した情報を見る</button>
+  <section id="archive" hidden></section>
+</main>
+<script src="news-core.js"></script>
+<script src="news-data.js"></script>
+<script src="news.js"></script>
+</body>
+</html>
