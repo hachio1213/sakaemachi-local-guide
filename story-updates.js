@@ -3,7 +3,7 @@
 // instagram はリンク先にする共用／店舗アカウントのみ。スタッフ個人アカウントは情報源として使うがリンク先にしないため、スタッフ個人だけで確認できた店は instagram を持たせずリンクなしバッジにする。
 // バッジは instagram のアカウントの https://www.instagram.com/stories/<アカウント名>/ へリンクする。公式兼用アカウントは共用としてリンク可。
 // キーは店舗の reviewKey（venues.js）。expiresAt は投稿時刻+24時間を上限とし、タイムゾーン未明示の場合は確認時刻+12時間を上限とする。
-// 2027-01-02 17:00確認36件。投稿時刻のタイムゾーンがコネクタ返却で明示されないため、expiresAtは確認時刻+12時間を上限とし、それより早い失効見込みのみ投稿時刻換算で短くした。
+// 2027-01-02 17:00確認36件＋17:17再確認で栄町酒場 うおらん追加、17:49反映時に失効済み焼肉酒場 よなや（17:30失効）を除き36件。投稿時刻のタイムゾーンがコネクタ返却で明示されないため、expiresAtは確認時刻+12時間を上限とし、それより早い失効見込みのみ投稿時刻換算で短くした。
 // バッジは確認時刻+24時間と expiresAt の早い方まで表示され、本日定休日・休店中の店を除き検索結果で上位に並ぶ。
 // 更新手順は STORY-BADGE.md を参照。
 window.STORY_UPDATES = {
@@ -175,14 +175,14 @@ window.STORY_UPDATES = {
   "expiresAt": "2027-01-03T05:00:00+09:00",
   "instagram": "https://www.instagram.com/tsuyonoheya_karaoke_sakaemachi/"
  },
- "c-sv5hms": {
-  "checkedAt": "2027-01-02T17:00:00+09:00",
-  "expiresAt": "2027-01-02T17:30:30+09:00",
-  "instagram": "https://www.instagram.com/yakiniku_yonaya/"
- },
  "c-bdssbk": {
   "checkedAt": "2027-01-02T17:00:00+09:00",
   "expiresAt": "2027-01-03T05:00:00+09:00",
   "instagram": "https://www.instagram.com/yamanakaribiedi/"
+ },
+ "c-uoran": {
+  "checkedAt": "2027-01-02T17:17:00+09:00",
+  "expiresAt": "2027-01-03T05:17:00+09:00",
+  "instagram": "https://www.instagram.com/uoran_sakaemachi/"
  }
 };
